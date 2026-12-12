@@ -10,6 +10,8 @@
 
     <application
         android:allowBackup="true"
+        android:icon="@drawable/app_logo"
+        android:roundIcon="@drawable/app_logo"
         android:label="F90 Answer Key"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
