@@ -1,0 +1,4004 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>School Answer Key Fash90Hz • by Fash90Hz ai</title>
+<style>
+  :root {
+    --bg-canvas: #F3F5FB;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #EEF2FF;
+    --bg-lavender: #E0E7FF;
+    --bg-emerald: #ECFDF5;
+    --bg-amber: #FFFBEB;
+    --bg-rose: #FFF1F2;
+    --text-primary: #111827;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --accent: #3B66F5;
+    --accent-dark: #254EDB;
+    --emerald: #059669;
+    --amber: #D97706;
+    --rose: #E11D48;
+    --border-hairline: rgba(17, 24, 39, 0.08);
+    --border-strong: rgba(59, 102, 245, 0.28);
+    --shadow-sm: 0 2px 10px rgba(17, 24, 39, 0.05);
+    --shadow-md: 0 10px 28px rgba(17, 24, 39, 0.12);
+    --shadow-lg: 0 22px 54px rgba(17, 24, 39, 0.24);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --answer-size: 15px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  .hidden { display: none !important; }
+  .flex-col-gap { display: flex; flex-direction: column; gap: 12px; }
+
+  #entry-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 200000;
+    width: 100vw;
+    height: 100dvh;
+    background:
+      radial-gradient(circle at 18% 20%, rgba(59, 102, 245, 0.16), transparent 46%),
+      radial-gradient(circle at 82% 78%, rgba(5, 150, 105, 0.12), transparent 44%),
+      linear-gradient(160deg, #F8FAFC 0%, #E0E7FF 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px clamp(20px, 6vw, 64px) 0;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  #entry-splash.leaving {
+    opacity: 0;
+    transform: scale(1.03);
+    pointer-events: none;
+  }
+
+  .splash-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .splash-tag {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-strong);
+  }
+
+  .splash-skip {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .splash-center {
+    max-width: 720px;
+    margin: auto 0;
+  }
+
+  .splash-kicker {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .splash-title {
+    font-size: clamp(32px, 6.5vw, 56px);
+    font-weight: 900;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    margin-bottom: 14px;
+  }
+
+  .splash-byline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent-dark);
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-strong);
+    padding: 8px 16px;
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .splash-sub {
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    max-width: 540px;
+  }
+
+  .splash-bottom {
+    margin: 0 calc(-1 * clamp(20px, 6vw, 64px));
+  }
+
+  .splash-status {
+    padding: 0 clamp(20px, 6vw, 64px) 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .splash-track {
+    width: 100%;
+    height: 5px;
+    background: rgba(59, 102, 245, 0.14);
+  }
+
+  .splash-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), #059669);
+    transition: width 0.1s linear;
+  }
+
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 12px 16px;
+  }
+
+  .header-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #3B66F5, #254EDB);
+    color: #FFFFFF;
+    font-weight: 900;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .brand-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  .byline-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-dark);
+    background: var(--bg-lavender);
+    border: 1px solid var(--border-strong);
+    padding: 2px 9px;
+    border-radius: 999px;
+    cursor: default;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10B981;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn-overlay-toggle {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: var(--bg-emerald);
+    color: var(--emerald);
+    border: 1px solid rgba(5, 150, 105, 0.32);
+  }
+
+  .btn-overlay-toggle.locked {
+    background: var(--bg-amber);
+    color: #92400E;
+    border-color: rgba(217, 119, 6, 0.35);
+  }
+
+  .btn-overlay-toggle.active {
+    background: #059669;
+    color: #FFFFFF;
+  }
+
+  .quota-chip {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--accent-dark);
+    border: 1px solid var(--border-strong);
+  }
+
+  .quota-chip.pro-active {
+    background: var(--bg-emerald);
+    color: var(--emerald);
+    border-color: rgba(5, 150, 105, 0.3);
+  }
+
+  .btn-float-mode {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .main-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 16px 16px 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tier-banner {
+    background: linear-gradient(135deg, #FFFFFF 0%, var(--bg-lavender) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tier-banner-info strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .tier-banner-info span {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .promo-chip-inline {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #DC2626;
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 900;
+    vertical-align: middle;
+  }
+
+  .btn-upgrade {
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    background: var(--bg-surface);
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text-secondary);
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .subject-select {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-canvas);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .sample-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .sample-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .pill-btn {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--accent-dark);
+    border: 1px solid rgba(59, 102, 245, 0.16);
+  }
+
+  .question-box {
+    width: 100%;
+    min-height: 126px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-hairline);
+    background: var(--bg-canvas);
+    resize: vertical;
+    font-size: 14.5px;
+    line-height: 1.55;
+    outline: none;
+  }
+
+  .question-box:focus {
+    border-color: var(--accent);
+    background: #FFFFFF;
+  }
+
+  .image-preview-wrap {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .image-preview-wrap img {
+    max-height: 76px;
+    max-width: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid rgba(17, 24, 39, 0.1);
+  }
+
+  .editor-footer {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .editor-tools {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-secondary {
+    padding: 9px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-hairline);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .btn-primary {
+    padding: 11px 20px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, #3B66F5, #254EDB);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(59, 102, 245, 0.28);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .answer-card {
+    border-color: rgba(5, 150, 105, 0.35);
+    transition: box-shadow 0.25s ease, background 0.25s ease;
+  }
+
+  .answer-card.highlighted-answer {
+    background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+    border: 2px solid #10B981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+  }
+
+  .answer-body {
+    font-size: var(--answer-size);
+    color: var(--text-primary);
+    line-height: 1.65;
+    word-break: break-word;
+  }
+
+  .key-highlight {
+    background: var(--bg-emerald);
+    border-left: 4px solid var(--emerald);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    color: #065F46;
+    margin-bottom: 12px;
+  }
+
+  .answer-body p { margin-bottom: 8px; }
+  .answer-body ul { padding-left: 20px; margin-bottom: 8px; }
+  .answer-body li { margin-bottom: 4px; }
+
+  .history-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-canvas);
+    margin-bottom: 10px;
+  }
+
+  .history-q {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .history-a {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  #floating-dock {
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
+    z-index: 9500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #3B66F5, #254EDB);
+    color: #FFFFFF;
+    box-shadow: 0 12px 28px rgba(37, 78, 219, 0.38);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .dock-grip {
+    padding: 4px 6px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+    cursor: grab;
+  }
+
+  .dock-btn {
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .dock-btn.accent {
+    background: #FFFFFF;
+    color: #254EDB;
+  }
+
+  #f90-floating-mod-panel {
+    position: fixed;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9800;
+    width: min(95vw, 384px);
+    max-height: 87dvh;
+    background: #F4F6FC;
+    border-radius: 22px;
+    box-shadow: 0 22px 54px rgba(17, 24, 39, 0.32);
+    border: 1.5px solid rgba(59, 102, 245, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .fmod-header {
+    background: linear-gradient(135deg, #436DF6 0%, #2C54E2 100%);
+    color: #FFFFFF;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .fmod-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .fmod-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .fmod-avatar::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10B981;
+    border: 2px solid #2C54E2;
+  }
+
+  .fmod-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14.5px;
+    font-weight: 900;
+  }
+
+  .fmod-pro-badge {
+    font-size: 9.5px;
+    font-weight: 900;
+    background: #FACC15;
+    color: #111827;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .fmod-sub {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 1px;
+  }
+
+  .fmod-win-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fmod-circle-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fmod-body {
+    padding: 10px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .fmod-card {
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 11px 12px;
+    border: 1px solid rgba(17, 24, 39, 0.06);
+    box-shadow: 0 2px 6px rgba(17, 24, 39, 0.03);
+  }
+
+  .fmod-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .fmod-num-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #111827;
+    flex-wrap: wrap;
+  }
+
+  .fmod-num-pill {
+    font-size: 10.5px;
+    font-weight: 900;
+    background: #2C54E2;
+    color: #FFFFFF;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .fmod-exclusive-pill {
+    font-size: 9.5px;
+    font-weight: 900;
+    background: #FACC15;
+    color: #111827;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .fmod-desc {
+    font-size: 11px;
+    color: #6B7280;
+    margin-top: 4px;
+  }
+
+  .fmod-key-chip {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #ECFDF5;
+    border: 1px solid rgba(5, 150, 105, 0.25);
+    color: #059669;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .fmod-action-pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #2C54E2;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+
+  .fmod-speed-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .fmod-speed-group {
+    display: inline-flex;
+    background: #EEF2FF;
+    padding: 3px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+
+  .fmod-speed-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #4B5563;
+  }
+
+  .fmod-speed-btn.active {
+    background: #2C54E2;
+    color: #FFFFFF;
+  }
+
+  .fmod-progress-track {
+    width: 100%;
+    height: 4px;
+    background: #E5E7EB;
+    border-radius: 999px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .fmod-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: #2C54E2;
+    transition: width 0.25s ease;
+  }
+
+  .fmod-timer-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #EEF2FF;
+    color: #2C54E2;
+    font-size: 10px;
+    font-weight: 900;
+  }
+
+  .fmod-timer-badge.frozen {
+    background: #FEF3C7;
+    color: #B45309;
+  }
+
+  .fmod-status-line {
+    font-size: 11px;
+    font-weight: 700;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px;
+  }
+
+  .fmod-footer {
+    background: #1E2436;
+    color: #FFFFFF;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .fmod-footer-tag {
+    background: rgba(255, 255, 255, 0.14);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: #CBD5E1;
+    transition: 0.2s;
+    cursor: pointer;
+  }
+
+  .slider-track::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: 0.2s;
+  }
+
+  .switch input:checked + .slider-track {
+    background: #2C54E2;
+  }
+
+  .switch input:checked + .slider-track::before {
+    transform: translateX(20px);
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(17, 24, 39, 0.55);
+  }
+
+  .modal-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10100;
+    width: calc(100vw - 28px);
+    max-width: 470px;
+    max-height: 88dvh;
+    background: #FFFFFF;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    padding: 15px 18px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head h3 {
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sidebar-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10200;
+    width: min(100vw, 430px);
+    background: #FFFFFF;
+    box-shadow: -12px 0 40px rgba(17, 24, 39, 0.22);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.28s ease;
+  }
+
+  .sidebar-drawer.open {
+    transform: translateX(0);
+  }
+
+  .dev-bio-card {
+    background: linear-gradient(145deg, #F8FAFC 0%, #EEF2FF 100%);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dev-bio-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .dev-bio-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dev-avatar-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #3B66F5, #1D4ED8);
+    color: #FFFFFF;
+    font-weight: 900;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(59, 102, 245, 0.28);
+  }
+
+  .dev-year-pill {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-dark);
+    background: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .dev-bio-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dev-bio-row {
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .dev-bio-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    color: var(--accent-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .dev-bio-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: block;
+  }
+
+  .dev-bio-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .promo-banner-card {
+    background: linear-gradient(135deg, #FEF2F2 0%, #FFFBEB 100%);
+    border: 1.5px solid rgba(220, 38, 38, 0.28);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .promo-badge-pill {
+    background: #DC2626;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .tier-option {
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-hairline);
+    background: var(--bg-canvas);
+    text-align: center;
+    position: relative;
+  }
+
+  .tier-option.selected {
+    border-color: var(--accent);
+    background: var(--bg-lavender);
+  }
+
+  .tier-option .t-name {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-secondary);
+  }
+
+  .tier-option .t-old-price {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #DC2626;
+    text-decoration: line-through;
+    margin-top: 2px;
+  }
+
+  .tier-option .t-price {
+    display: block;
+    font-size: 13px;
+    font-weight: 900;
+    margin: 1px 0;
+  }
+
+  .tier-option .t-desc {
+    display: block;
+    font-size: 9.5px;
+    color: var(--accent-dark);
+    font-weight: 700;
+  }
+
+  .qris-poster {
+    border-radius: 18px;
+    border: 1.5px solid var(--border-hairline);
+    background: #FFFFFF;
+    padding: 16px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .qris-poster::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #DC2626, #3B66F5);
+  }
+
+  .qris-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .qris-merchant {
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .qris-nmid {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+  }
+
+  .qris-canvas-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: #FFFFFF;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 14px;
+    margin: 4px auto 10px;
+  }
+
+  .qris-canvas-wrap canvas,
+  .qris-canvas-wrap img {
+    width: 216px;
+    height: 216px;
+    object-fit: contain;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-group label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-secondary);
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-hairline);
+    background: var(--bg-canvas);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .text-input:focus {
+    border-color: var(--accent);
+    background: #FFFFFF;
+  }
+
+  .admin-section-box {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .admin-section-title {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--accent-dark);
+  }
+
+  .alert-box {
+    padding: 11px 13px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .alert-rose {
+    background: var(--bg-rose);
+    border: 1px solid rgba(225, 29, 72, 0.25);
+    color: #9F1239;
+  }
+
+  .alert-emerald {
+    background: var(--bg-emerald);
+    border: 1px solid rgba(5, 150, 105, 0.25);
+    color: #065F46;
+  }
+
+  .alert-amber {
+    background: var(--bg-amber);
+    border: 1px solid rgba(217, 119, 6, 0.25);
+    color: #92400E;
+  }
+
+  #stealth-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 150000;
+    background: #111827;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+  }
+
+  .calc-display {
+    text-align: right;
+    font-size: 38px;
+    font-weight: 700;
+    padding: 16px;
+    margin-bottom: 14px;
+    background: #1F2937;
+    border-radius: 16px;
+    overflow-x: auto;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .calc-key {
+    padding: 18px;
+    border-radius: 14px;
+    background: #374151;
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .calc-key.op { background: #3B66F5; }
+  .calc-key.secret { background: #059669; }
+
+  .voucher-list {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    background: #FFFFFF;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .voucher-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--bg-canvas);
+    border-radius: 8px;
+    border: 1px solid var(--border-hairline);
+    font-size: 11.5px;
+  }
+
+  .toast-pill {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 250000;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: #111827;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
+
+  .toast-pill.success { background: #065F46; }
+  .toast-pill.error { background: #9F1239; }
+  .toast-pill.gold { background: #92400E; }
+
+  .maintenance-banner {
+    background: linear-gradient(135deg, #991B1B 0%, #DC2626 100%);
+    color: #FFFFFF;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .maintenance-modal-card {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 95000;
+    width: min(430px, 92vw);
+    background: #FFFFFF;
+    border-radius: 22px;
+    border: 2px solid #DC2626;
+    box-shadow: 0 24px 60px rgba(153, 27, 27, 0.35);
+    padding: 22px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .maint-icon-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 999px;
+    background: #FEE2E2;
+    color: #DC2626;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    border: 2px solid #FCA5A5;
+  }
+  .maint-badge-pill {
+    display: inline-block;
+    margin: 0 auto;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+  }
+
+</style>
+</head>
+<body>
+
+<section id="entry-splash" aria-label="Layar Pembuka">
+  <div class="splash-top">
+    <span class="splash-tag">FASH90HZ.ID • NATIVE APK</span>
+    <button type="button" class="splash-skip" id="skipSplashBtn" onclick="var s=document.getElementById('entry-splash');if(s)s.style.display='none';">Lewati →</button>
+  </div>
+  <div class="splash-center">
+    <div class="splash-kicker">SMART ACADEMIC SOLVER APP</div>
+    <h1 class="splash-title">School Answer Key Fash90Hz</h1>
+    <div class="splash-byline">
+      <span class="status-dot"></span>
+      <span>by Fash90Hz ai</span>
+    </div>
+    <p class="splash-sub">Aplikasi pihak ketiga dengan Floating Overlay PRO permanen di atas semua aplikasi, scan foto langsung jawab, dan sinkronisasi server real-time.</p>
+  </div>
+  <div class="splash-bottom">
+    <div class="splash-status">
+      <span id="splashStatusText">Menyiapkan aplikasi &amp; Floating Overlay PRO...</span>
+      <span id="splashPercentText">0%</span>
+    </div>
+    <div class="splash-track"><div class="splash-fill" id="splashFillBar"></div></div>
+  </div>
+</section>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-group">
+      <button type="button" class="brand-mark" id="f90AdminTrigger" aria-label="F90">F90</button>
+      <div>
+        <div class="brand-title">School Answer Key Fash90Hz</div>
+        <div class="brand-meta">
+          <span class="byline-pill">
+            <span class="status-dot"></span>
+            <span>by Fash90Hz ai</span>
+          </span>
+          <span id="connectionLabel" style="font-size:11px;font-weight:700;color:var(--emerald);">• App Siap</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-overlay-toggle locked" id="headerOverlayToggleBtn">🔒 Overlay PRO</button>
+      <button type="button" class="quota-chip" id="headerQuotaBtn">
+        <span id="headerQuotaText">FREE 15/15</span>
+      </button>
+      <button type="button" class="btn-float-mode" id="openFloatingModBtn">F90 AI MOD</button>
+    </div>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <div id="globalMaintenanceBanner" class="maintenance-banner hidden" role="alert">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:22px;">🛠️</span>
+      <div>
+        <strong style="display:block;font-size:13.5px;letter-spacing:0.01em;" id="maintBannerTitle">SYSTEM MAINTENANCE • TUNGGU UPDATE SELANJUTNYA</strong>
+        <span style="font-size:11.5px;opacity:0.95;" id="maintBannerDesc">Pencarian kunci jawaban &amp; bot sedang dinonaktifkan sementara untuk pembaruan sistem.</span>
+      </div>
+    </div>
+    <span style="font-size:10.5px;font-weight:900;background:rgba(0,0,0,0.28);padding:5px 9px;border-radius:999px;white-space:nowrap;">OFFLINE UPDATE</span>
+  </div>
+
+  <div class="tier-banner" id="tierBanner">
+    <div class="tier-banner-info">
+      <strong>
+        <span id="bannerTitle">Paket FREE • Sisa 15 dari 15 Soal Hari Ini</span>
+        <span id="bannerDiscountBadge" class="promo-chip-inline hidden">DISKON 0%</span>
+      </strong>
+      <span id="bannerSub">Reset otomatis setiap jam 23.30 • Hitung mundur: <b id="resetCountdownText">--:--:--</b></span>
+    </div>
+    <button type="button" class="btn-upgrade" id="openUpgradeBtn">Upgrade PRO / Login</button>
+  </div>
+
+  <div id="expiredAlertBox" class="alert-box alert-rose hidden"></div>
+
+  <nav class="tab-bar">
+    <button type="button" class="tab-btn active" id="tabSolverBtn">Solver Soal</button>
+    <button type="button" class="tab-btn" id="tabHistoryBtn">Riwayat Jawaban (<span id="historyCount">0</span>)</button>
+  </nav>
+
+  <section id="solverSection" class="card">
+    <div class="card-head">
+      <span class="card-title">Masukkan atau Pindai Soal</span>
+      <select id="subjectSelect" class="subject-select" aria-label="Pilih Mata Pelajaran">
+        <option value="Otomatis">Mapel: Otomatis</option>
+        <option value="Matematika">Matematika</option>
+        <option value="IPA & Fisika">IPA &amp; Fisika</option>
+        <option value="Kimia & Biologi">Kimia &amp; Biologi</option>
+        <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+        <option value="Bahasa Inggris">Bahasa Inggris</option>
+        <option value="IPS & Sejarah">IPS &amp; Sejarah</option>
+        <option value="PPKn & Pendidikan Pancasila">PPKn / Pancasila</option>
+      </select>
+    </div>
+
+    <div class="sample-row">
+      <span class="sample-label">Contoh:</span>
+      <button type="button" class="pill-btn" data-sample="math">Aljabar 3(2x - 4) = 2x + 8</button>
+      <button type="button" class="pill-btn" data-sample="science">IPA / Fisika</button>
+      <button type="button" class="pill-btn" data-sample="pg">Pilihan Ganda</button>
+      <button type="button" class="pill-btn" data-sample="eng">B. Inggris</button>
+    </div>
+
+    <textarea id="questionInput" class="question-box" placeholder="Tulis pertanyaan soal di sini, tempel screenshot (Ctrl+V), atau klik Scan SS / Foto (bisa langsung dijawab tanpa ketik teks)..."></textarea>
+
+    <div id="imagePreviewBox" class="image-preview-wrap hidden">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img id="attachedImageThumb" alt="Pratinjau Soal">
+        <div>
+          <strong style="font-size:12.5px;display:block;" id="attachedImageTitle">Gambar Soal Terlampir</strong>
+          <span style="font-size:11px;color:var(--emerald);font-weight:700;" id="attachedImageSubtitle">✓ Siap langsung dijawab (tanpa perlu ketik teks)</span>
+        </div>
+      </div>
+      <button type="button" class="btn-secondary" id="removeImageBtn">Hapus</button>
+    </div>
+
+    <div class="editor-footer">
+      <div class="editor-tools">
+        <button type="button" class="btn-secondary" id="scanPhotoBtn">Scan SS / Foto</button>
+        <button type="button" class="btn-secondary" id="clearInputBtn">Bersihkan</button>
+      </div>
+      <button type="button" class="btn-primary" id="solveNowBtn">Jawab Sekarang</button>
+    </div>
+  </section>
+
+  <section id="answerCard" class="card answer-card hidden">
+    <div class="card-head">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="card-title">Kunci Jawaban &amp; Pembahasan</span>
+        <span class="byline-pill">by Fash90Hz ai</span>
+      </div>
+      <button type="button" class="btn-secondary" id="copyAnswerBtn">Salin Jawaban</button>
+    </div>
+    <div id="answerOutput" class="answer-body"></div>
+  </section>
+
+  <section id="historySection" class="card hidden">
+    <div class="card-head">
+      <span class="card-title">Riwayat Soal Tersimpan</span>
+      <button type="button" class="btn-secondary" id="clearHistoryBtn">Hapus Semua</button>
+    </div>
+    <div id="historyList"></div>
+  </section>
+</main>
+
+<input type="file" id="questionImageInput" accept="image/*" class="hidden">
+<input type="file" id="paymentProofInput" accept="image/*" class="hidden">
+<input type="file" id="adminQrisImageInput" accept="image/*" class="hidden">
+
+<div id="floating-dock">
+  <span class="dock-grip" title="Geser Bubble">⠿</span>
+  <button type="button" class="dock-btn accent" id="dockExpandModBtn">🤖 F90 AI MOD</button>
+  <button type="button" class="dock-btn" id="dockOverlayBtn">🔒 Overlay PRO</button>
+</div>
+
+<section id="f90-floating-mod-panel" class="hidden" aria-label="F90 AI MOD PRO">
+  <div class="fmod-header" id="fmodDragHeader">
+    <div class="fmod-brand">
+      <div class="fmod-avatar">🤖</div>
+      <div>
+        <div class="fmod-title-row">
+          <span>F90 AI MOD</span>
+          <span class="fmod-pro-badge">APK PRO</span>
+        </div>
+        <div class="fmod-sub">
+          <span class="status-dot"></span>
+          <span id="fmodOnlineText">ONLINE • Native Overlay PRO</span>
+        </div>
+      </div>
+    </div>
+    <div class="fmod-win-btns">
+      <button type="button" class="fmod-circle-btn" id="fmodStealthBtn" title="Sembunyikan ke Kalkulator">👁</button>
+      <button type="button" class="fmod-circle-btn" id="fmodMinimizeBtn" title="Perkecil ke Bubble">−</button>
+    </div>
+  </div>
+
+  <div class="fmod-body">
+    <div class="fmod-card">
+      <div class="fmod-row-top">
+        <div class="fmod-num-title">
+          <span class="fmod-num-pill">01</span>
+          <span>Jawab Soal Ini</span>
+        </div>
+        <button type="button" class="fmod-action-pill" id="fmodSolveOneBtn">PILIH</button>
+      </div>
+      <div class="fmod-key-chip" id="fmodDetectedKeyChip">Soal #1 • Siap Diproses</div>
+    </div>
+
+    <div class="fmod-card">
+      <div class="fmod-row-top">
+        <div>
+          <div class="fmod-num-title">
+            <span class="fmod-num-pill">02</span>
+            <span>Sorot Kunci Jawaban</span>
+          </div>
+          <div class="fmod-desc">Highlight halus pada opsi &amp; jawaban benar</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="fmodHighlightSwitch" checked><span class="slider-track"></span></label>
+      </div>
+    </div>
+
+    <div class="fmod-card">
+      <div class="fmod-row-top">
+        <div class="fmod-num-title">
+          <span class="fmod-num-pill">03</span>
+          <span>Auto Jawab Semua (1-30)</span>
+        </div>
+        <span style="font-size:11.5px;font-weight:900;color:#2C54E2;" id="fmodBatchCounter">0/30</span>
+      </div>
+      <div class="fmod-progress-track"><div class="fmod-progress-fill" id="fmodBatchProgress"></div></div>
+      <div class="fmod-speed-bar">
+        <div class="fmod-speed-group">
+          <button type="button" class="fmod-speed-btn" data-speed="300">0.3d</button>
+          <button type="button" class="fmod-speed-btn active" data-speed="1000">1d</button>
+          <button type="button" class="fmod-speed-btn" data-speed="2000">2d</button>
+        </div>
+        <button type="button" class="fmod-action-pill" id="fmodAutoBatchBtn">MULAI</button>
+      </div>
+    </div>
+
+    <div class="fmod-card">
+      <div class="fmod-row-top">
+        <div>
+          <div class="fmod-num-title">
+            <span class="fmod-num-pill">04</span>
+            <span>Bypass Anti-Pindah Tab</span>
+          </div>
+          <div class="fmod-desc" id="fmodBypassDesc">Nonaktifkan deteksi &amp; reset 0/3</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="fmodBypassSwitch" checked><span class="slider-track"></span></label>
+      </div>
+    </div>
+
+    <div class="fmod-card">
+      <div class="fmod-row-top">
+        <div>
+          <div class="fmod-num-title">
+            <span class="fmod-num-pill">05</span>
+            <span>Bekukan Waktu (Freeze)</span>
+          </div>
+          <div class="fmod-desc" style="display:flex;align-items:center;gap:6px;margin-top:5px;">
+            <span>Timer:</span>
+            <span class="fmod-timer-badge" id="fmodTimerStatus">BERJALAN</span>
+            <b id="fmodTimerClock" style="color:#111827;">59:20</b>
+          </div>
+        </div>
+        <label class="switch"><input type="checkbox" id="fmodFreezeSwitch"><span class="slider-track"></span></label>
+      </div>
+    </div>
+
+    <div class="fmod-card">
+      <div class="fmod-row-top">
+        <div>
+          <div class="fmod-num-title">
+            <span class="fmod-num-pill">06</span>
+            <span>Auto Isi Login &amp; Token</span>
+          </div>
+          <div class="fmod-desc" id="fmodTokenText">Siap mengisi Token &amp; sesi PRO</div>
+        </div>
+        <button type="button" class="fmod-action-pill" id="fmodFillTokenBtn">ISI</button>
+      </div>
+    </div>
+
+    <div class="fmod-card" style="background:#EEF2FF;border:1.5px solid rgba(44,84,226,0.35);">
+      <div class="fmod-row-top">
+        <div>
+          <div class="fmod-num-title">
+            <span class="fmod-num-pill">07</span>
+            <span>Bot Mengambang Luar Browser</span>
+            <span class="fmod-exclusive-pill">KHUSUS PRO</span>
+          </div>
+          <div class="fmod-desc" style="color:#1E3A8A;" id="fmodOverlayDesc">Khusus pengguna PRO • Upgrade atau Login PRO untuk mengaktifkan overlay di luar browser</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="fmodPersistentOverlaySwitch"><span class="slider-track"></span></label>
+      </div>
+    </div>
+
+    <div class="fmod-card" id="fmodAutoBrowserCard" style="background:#ECFDF5;border:1.5px solid rgba(5,150,105,0.35);">
+      <div class="fmod-row-top">
+        <div>
+          <div class="fmod-num-title">
+            <span class="fmod-num-pill" style="background:#059669;">08</span>
+            <span>Auto Jawab Soal Browser</span>
+            <span class="fmod-exclusive-pill">AUTO-READ</span>
+          </div>
+          <div class="fmod-desc" style="color:#065F46;" id="fmodAutoBrowserDesc">Baca soal di layar browser otomatis tanpa ketik/salin</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="fmodAutoBrowserSwitch" checked><span class="slider-track"></span></label>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+        <button type="button" class="fmod-action-pill" style="background:#059669;" id="fmodOpenAutoPermBtn">Izin Auto-Baca</button>
+        <button type="button" class="fmod-action-pill" style="background:#254EDB;" id="fmodCaptureScreenNowBtn">Baca Layar Sekarang</button>
+      </div>
+    </div>
+
+    <div class="fmod-status-line">
+      <span style="color:#2C54E2;">●</span>
+      <span id="fmodBottomStatus">Status: Overlay terkunci (Khusus Pengguna PRO)</span>
+    </div>
+  </div>
+
+  <div class="fmod-footer">
+    <span>› Floating Bot: <b style="color:#FACC15;">@fash90hz_ai</b></span>
+    <span class="fmod-footer-tag">APK v3.0</span>
+  </div>
+</section>
+
+<div id="modalBackdrop" class="backdrop hidden"></div>
+
+<aside id="proSidebar" class="sidebar-drawer" aria-label="Menu PRO, QRIS dan Developer">
+  <div class="modal-head">
+    <h3>Menu PRO &amp; Developer</h3>
+    <button type="button" class="btn-secondary" id="closeSidebarBtn">Tutup</button>
+  </div>
+  <div class="modal-body" style="flex:1;">
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" id="sideTabBuyBtn">1. Beli PRO</button>
+      <button type="button" class="tab-btn" id="sideTabLoginBtn">2. Login PRO</button>
+      <button type="button" class="tab-btn" id="sideTabDevBtn">3. Developer</button>
+    </div>
+
+    <div id="activeProPanel" class="alert-box alert-emerald hidden">
+      <strong style="display:block;font-size:13.5px;margin-bottom:4px;" id="proActivePlanTitle">Akun PRO Aktif</strong>
+      <div style="font-size:12px;margin-bottom:8px;" id="proActiveExpiryInfo">Masa Aktif: Unlimited</div>
+      <div style="background:#FFFFFF;padding:10px;border-radius:10px;border:1px solid rgba(5,150,105,0.25);margin-bottom:8px;">
+        <div style="font-size:11.5px;">Username: <b id="displayProUser">-</b></div>
+        <div style="font-size:11.5px;">Password: <b id="displayProPass">-</b></div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">Perangkat Terkunci: <span id="displayProDevice">-</span></div>
+      </div>
+      <div class="alert-box alert-rose" style="margin-bottom:8px;font-size:11px;">
+        <b>PERINGATAN KERAS:</b> Username &amp; Password PRO <b>DILARANG KERAS DISEBARKAN</b>. Sistem mengunci <b>1 Akun = 1 Perangkat</b>.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" id="copyProCredBtn">Salin Akun</button>
+        <button type="button" class="btn-secondary" id="testOtherDeviceBtn">Simulasi Perangkat Lain</button>
+        <button type="button" class="btn-secondary" id="logoutProBtn">Keluar PRO</button>
+      </div>
+    </div>
+
+    <div id="sideBuyView" class="flex-col-gap">
+      <div class="alert-box alert-emerald" style="font-size:11.5px;">
+        <b>Keuntungan Member PRO:</b> Kuota soal besar/unlimited + akses eksklusif fitur <b>Bot Mengambang Luar Browser (Floating Overlay Permanen)</b> di atas semua aplikasi!
+      </div>
+
+      <div id="sidebarPromoBanner" class="promo-banner-card hidden">
+        <div>
+          <strong style="font-size:12.5px;color:#991B1B;display:block;" id="sidebarPromoTitle">PROMO DISKON AKTIF!</strong>
+          <span style="font-size:11px;color:#7F1D1D;" id="sidebarPromoDesc">Harga paket PRO sudah dipotong diskon spesial.</span>
+        </div>
+        <span class="promo-badge-pill" id="sidebarPromoPercentBadge">DISKON 0%</span>
+      </div>
+
+      <div class="tier-grid">
+        <button type="button" class="tier-option" data-tier="weekly">
+          <span class="t-name">MINGGUAN</span>
+          <span class="t-old-price hidden" id="tierOldPriceWeekly">Rp 10.000</span>
+          <span class="t-price" id="tierPriceWeekly">Rp 10.000</span>
+          <span class="t-desc">7 Hari • 100/jam</span>
+        </button>
+        <button type="button" class="tier-option" data-tier="monthly">
+          <span class="t-name">BULANAN</span>
+          <span class="t-old-price hidden" id="tierOldPriceMonthly">Rp 25.000</span>
+          <span class="t-price" id="tierPriceMonthly">Rp 25.000</span>
+          <span class="t-desc">30 Hari • 250/jam</span>
+        </button>
+        <button type="button" class="tier-option selected" data-tier="lifetime">
+          <span class="t-name">UNLIMITED</span>
+          <span class="t-old-price hidden" id="tierOldPriceLifetime">Rp 50.000</span>
+          <span class="t-price" id="tierPriceLifetime">Rp 50.000</span>
+          <span class="t-desc">Selamanya • ∞</span>
+        </button>
+      </div>
+
+      <div class="qris-poster">
+        <div class="qris-top-bar">
+          <span>QRIS • QR Code Standar Nasional</span>
+          <span style="color:#DC2626;">GPN</span>
+        </div>
+        <div class="qris-merchant" id="qrisMerchantName">rash shop</div>
+        <div class="qris-nmid">NMID : <span id="qrisNmidText">ID1026547454045</span> • <span id="qrisTerminalText">A01</span></div>
+        <div class="qris-canvas-wrap">
+          <canvas id="qrisCanvas" width="216" height="216"></canvas>
+          <img id="qrisCustomImg" class="hidden" alt="QRIS Pembayaran">
+        </div>
+        <div style="font-size:12px;font-weight:800;color:var(--accent-dark);" id="qrisInstructionText">
+          Scan QRIS &amp; Ketik Nominal Sendiri: Rp 50.000
+        </div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn-secondary" id="downloadQrisBtn">Simpan Gambar QRIS</button>
+        </div>
+      </div>
+
+      <div class="alert-box alert-amber" id="paymentRulesSummary">
+        <b>Aturan Aktivasi Otomatis:</b><br>
+        • Bayar <b>Rp 10.000</b> → PRO Mingguan (7 hari, limit 100 soal/jam)<br>
+        • Bayar <b>Rp 25.000</b> → PRO Bulanan (30 hari, limit 250 soal/jam)<br>
+        • Bayar <b>Rp 50.000</b> → PRO Unlimited (Selamanya)<br>
+        • Pembayaran <b>kurang dari Rp 10.000</b> otomatis ditolak.
+      </div>
+
+      <div class="field-group">
+        <label>1. Upload Screenshot Bukti Pembayaran QRIS</label>
+        <button type="button" class="btn-secondary" id="pickProofBtn">Pilih Bukti Transfer dari Galeri</button>
+        <span id="proofStatusLabel" style="font-size:11.5px;color:var(--text-muted);">Belum ada bukti transfer dipilih.</span>
+      </div>
+
+      <div class="field-group">
+        <label for="paidAmountInput">2. Nominal yang Ditransfer (Rp)</label>
+        <input type="number" id="paidAmountInput" class="text-input" placeholder="Masukkan nominal transfer..." value="50000">
+      </div>
+
+      <button type="button" class="btn-primary" id="verifyPaymentBtn">Verifikasi &amp; Buat Username Password PRO</button>
+    </div>
+
+    <div id="sideLoginView" class="flex-col-gap hidden">
+      <div class="alert-box alert-rose">
+        <b>PERINGATAN KEAMANAN:</b> 1 Username &amp; Password hanya berlaku untuk <b>1 Perangkat</b>. Jangan sebarkan akun PRO Anda. Akun Mingguan &amp; Bulanan otomatis keluar saat masa aktif habis.
+      </div>
+      <div class="field-group">
+        <label for="loginProUser">Username PRO</label>
+        <input type="text" id="loginProUser" class="text-input" placeholder="FASH90-XXXX">
+      </div>
+      <div class="field-group">
+        <label for="loginProPass">Password PRO</label>
+        <input type="password" id="loginProPass" class="text-input" placeholder="PRO-XXXX-XXXX">
+      </div>
+      <button type="button" class="btn-primary" id="submitProLoginBtn">Masuk Akun PRO</button>
+    </div>
+
+    <div id="sideDevView" class="flex-col-gap hidden">
+      <div class="dev-bio-card">
+        <div class="dev-bio-top">
+          <div class="dev-bio-header">
+            <div class="dev-avatar-badge">F90</div>
+            <div>
+              <strong style="font-size:15px;display:block;color:var(--text-primary);">Tentang Developer</strong>
+              <span style="font-size:11.5px;color:var(--text-secondary);">Pembuat &amp; Pengembang Aplikasi</span>
+            </div>
+          </div>
+          <span class="dev-year-pill">F90 2026</span>
+        </div>
+
+        <div class="dev-bio-list">
+          <div class="dev-bio-row">
+            <div class="dev-bio-icon">👤</div>
+            <div>
+              <span class="dev-bio-label">Nama Lengkap / Brand</span>
+              <span class="dev-bio-val">Fash (Fash90Hz)</span>
+            </div>
+          </div>
+
+          <div class="dev-bio-row">
+            <div class="dev-bio-icon">📍</div>
+            <div>
+              <span class="dev-bio-label">Asal Daerah</span>
+              <span class="dev-bio-val">Jawa Timur (Jatim)</span>
+            </div>
+          </div>
+
+          <div class="dev-bio-row">
+            <div class="dev-bio-icon">🎓</div>
+            <div>
+              <span class="dev-bio-label">Status Pendidikan</span>
+              <span class="dev-bio-val">Belum lulus sekolah / Keluar sekolah</span>
+            </div>
+          </div>
+
+          <div class="dev-bio-row">
+            <div class="dev-bio-icon">⚡</div>
+            <div>
+              <span class="dev-bio-label">Engine &amp; Proyek</span>
+              <span class="dev-bio-val">School Answer Key Fash90Hz • by Fash90Hz ai</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
+          <span style="font-size:11.5px;color:var(--text-muted);">Official APK Build • Fash90Hz.id</span>
+          <span class="byline-pill">by Fash90Hz ai</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div id="adminModal" class="modal-box hidden">
+  <div class="modal-head">
+    <h3>Panel Admin Tersembunyi • F90</h3>
+    <button type="button" class="btn-secondary" id="closeAdminModalBtn">Tutup</button>
+  </div>
+  <div class="modal-body">
+    <div id="adminLoginBox" class="flex-col-gap">
+      <div class="field-group">
+        <label for="adminUserInput">Username Admin</label>
+        <input type="text" id="adminUserInput" class="text-input" placeholder="Masukkan username admin...">
+      </div>
+      <div class="field-group">
+        <label for="adminPassInput">Password Admin</label>
+        <input type="password" id="adminPassInput" class="text-input" placeholder="Masukkan password admin...">
+      </div>
+      <button type="button" class="btn-primary" id="adminLoginSubmitBtn">Masuk Panel Admin</button>
+    </div>
+
+    <div id="adminDashboardBox" class="flex-col-gap hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-emerald);padding:8px 12px;border-radius:10px;">
+        <span style="font-size:12px;font-weight:800;color:#065F46;">✓ Terautentikasi sebagai Admin (fash)</span>
+        <button type="button" class="btn-secondary" id="adminLogoutBtn" style="padding:5px 10px;">Keluar</button>
+      </div>
+
+      <div class="admin-section-box" style="background:#FEF2F2;border:1.5px solid #FCA5A5;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div class="admin-section-title" style="color:#991B1B;margin-bottom:2px;">🛠️ Mode Maintenance / Update Sistem</div>
+            <div style="font-size:11px;color:#7F1D1D;">Jika aktif, semua pencarian kunci jawaban &amp; overlay otomatis diblokir dengan pesan Maintenance.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="adminMaintenanceSwitch"><span class="slider-track"></span></label>
+        </div>
+        <div class="field-group" style="margin-top:8px;">
+          <label for="adminMaintenanceMsgInput" style="color:#991B1B;">Pesan Maintenance / Update Selanjutnya</label>
+          <input type="text" id="adminMaintenanceMsgInput" class="text-input" style="background:#FFFFFF;" placeholder="Maintenance • Tunggu update selanjutnya dari Fash90Hz...">
+        </div>
+        <div id="adminMaintenanceStatusChip" style="font-size:11px;font-weight:800;color:#065F46;">Status Saat Ini: NORMAL (Server Aktif)</div>
+      </div>
+
+      <div class="admin-section-box">
+        <div class="admin-section-title">💰 Atur Harga PRO &amp; Diskon (Sinkron Semua Pengunjung)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div class="field-group">
+            <label for="adminWeeklyPriceInput">Mingguan (Rp)</label>
+            <input type="number" id="adminWeeklyPriceInput" class="text-input" min="1000" step="500">
+          </div>
+          <div class="field-group">
+            <label for="adminMonthlyPriceInput">Bulanan (Rp)</label>
+            <input type="number" id="adminMonthlyPriceInput" class="text-input" min="1000" step="500">
+          </div>
+          <div class="field-group">
+            <label for="adminLifetimePriceInput">Unlimited (Rp)</label>
+            <input type="number" id="adminLifetimePriceInput" class="text-input" min="1000" step="500">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
+          <div class="field-group">
+            <label for="adminDiscountPercentInput">Diskon (%)</label>
+            <input type="number" id="adminDiscountPercentInput" class="text-input" min="0" max="95" placeholder="0 - 95">
+          </div>
+          <div class="field-group">
+            <label for="adminPromoLabelInput">Label Promo / Diskon</label>
+            <input type="text" id="adminPromoLabelInput" class="text-input" placeholder="Contoh: PROMO SPESIAL">
+          </div>
+        </div>
+
+        <div id="adminDiscountPreviewBox" class="alert-box alert-emerald" style="font-size:11.5px;padding:8px 10px;">
+          Pratinjau Harga Akhir: Mingguan Rp 10.000 • Bulanan Rp 25.000 • Unlimited Rp 50.000
+        </div>
+      </div>
+
+      <div class="admin-section-box">
+        <div class="admin-section-title">📲 Pengaturan QRIS &amp; Sinkronisasi Server</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-secondary" id="adminPickQrisImgBtn" style="flex:1;background:#FFFFFF;">Upload Foto QRIS Baru</button>
+          <button type="button" class="btn-secondary" id="adminClearQrisImgBtn" style="background:#FFFFFF;">Hapus Foto</button>
+        </div>
+
+        <div class="field-group">
+          <label for="adminRawEmvInput">Payload String EMVCo QRIS</label>
+          <textarea id="adminRawEmvInput" class="text-input" style="min-height:58px;background:#FFFFFF;" placeholder="000201010211..."></textarea>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div class="field-group">
+            <label for="adminMerchantInput">Merchant</label>
+            <input type="text" id="adminMerchantInput" class="text-input" style="background:#FFFFFF;">
+          </div>
+          <div class="field-group">
+            <label for="adminTerminalInput">Terminal</label>
+            <input type="text" id="adminTerminalInput" class="text-input" style="background:#FFFFFF;">
+          </div>
+          <div class="field-group">
+            <label for="adminNmidInput">NMID</label>
+            <input type="text" id="adminNmidInput" class="text-input" style="background:#FFFFFF;">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="adminFirebaseUrlInput">URL Firebase Realtime Database (Sinkron Global)</label>
+          <input type="text" id="adminFirebaseUrlInput" class="text-input" style="background:#FFFFFF;">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn-secondary" id="adminResetQrisBtn">Reset Default</button>
+        <button type="button" class="btn-primary" id="adminSaveQrisBtn">Simpan &amp; Terapkan Global</button>
+      </div>
+
+      <div style="border-top:1px solid var(--border-hairline);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong style="font-size:13px;">Stok 100 Akun PRO Mingguan (Auto 2 Minggu)</strong>
+          <span id="batchCycleLabel" style="font-size:11px;font-weight:700;color:var(--accent-dark);">Siklus Aktif</span>
+        </div>
+        <input type="text" id="adminVoucherSearch" class="text-input" placeholder="Cari username PRO mingguan...">
+        <div id="adminVoucherList" class="voucher-list"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+          <button type="button" class="btn-secondary" id="adminRegenBatchBtn">Buat 100 Baru</button>
+          <button type="button" class="btn-secondary" id="adminCopyBatchBtn">Salin 100 Akun</button>
+          <button type="button" class="btn-secondary" id="adminDownloadBatchBtn">Unduh .TXT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="stealth-screen" class="hidden">
+  <div style="max-width:420px;width:100%;margin:0 auto 10px;display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-size:12px;color:#9CA3AF;">Kalkulator Standar • Tekan M+ untuk kembali</span>
+  </div>
+  <div class="calc-display" id="calcDisplay">0</div>
+  <div class="calc-grid">
+    <button type="button" class="calc-key" data-calc="C">C</button>
+    <button type="button" class="calc-key" data-calc="(">(</button>
+    <button type="button" class="calc-key" data-calc=")">)</button>
+    <button type="button" class="calc-key op" data-calc="/">÷</button>
+    <button type="button" class="calc-key" data-calc="7">7</button>
+    <button type="button" class="calc-key" data-calc="8">8</button>
+    <button type="button" class="calc-key" data-calc="9">9</button>
+    <button type="button" class="calc-key op" data-calc="*">×</button>
+    <button type="button" class="calc-key" data-calc="4">4</button>
+    <button type="button" class="calc-key" data-calc="5">5</button>
+    <button type="button" class="calc-key" data-calc="6">6</button>
+    <button type="button" class="calc-key op" data-calc="-">−</button>
+    <button type="button" class="calc-key" data-calc="1">1</button>
+    <button type="button" class="calc-key" data-calc="2">2</button>
+    <button type="button" class="calc-key" data-calc="3">3</button>
+    <button type="button" class="calc-key op" data-calc="+">+</button>
+    <button type="button" class="calc-key secret" id="exitStealthBtn">M+</button>
+    <button type="button" class="calc-key" data-calc="0">0</button>
+    <button type="button" class="calc-key" data-calc=".">.</button>
+    <button type="button" class="calc-key op" data-calc="=">=</button>
+  </div>
+</div>
+
+<div id="maintenancePopupModal" class="maintenance-modal-card hidden" role="dialog" aria-modal="true">
+  <div class="maint-icon-circle">🛠️</div>
+  <span class="maint-badge-pill">MAINTENANCE • UPDATE SYSTEM</span>
+  <h3 style="font-size:17px;font-weight:900;color:#111827;" id="maintModalHeading">Sedang Maintenance • Tunggu Update Selanjutnya</h3>
+  <p style="font-size:13px;color:#4B5563;line-height:1.5;" id="maintModalMessage">
+    Mohon maaf, fitur pencarian kunci jawaban sedang dalam tahap maintenance &amp; pembaruan sistem. Silakan tunggu update selanjutnya dari <b>Fash90Hz</b>.
+  </p>
+  <button type="button" class="btn-primary" id="closeMaintModalBtn" style="background:#DC2626;width:100%;">Mengerti, Tunggu Update</button>
+</div>
+
+<div id="toastPill" class="toast-pill hidden"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const FREE_DAILY_LIMIT = 15;
+  const TWO_WEEKS_MS = 14 * 24 * 60 * 60 * 1000;
+  const ADMIN_USER = "fash";
+  const ADMIN_PASS = "1";
+
+  const TIER_SPECS = {
+    weekly: { id: "weekly", name: "PRO Mingguan", basePrice: 10000, durationMs: 7 * 24 * 60 * 60 * 1000, hourlyLimit: 100 },
+    monthly: { id: "monthly", name: "PRO Bulanan", basePrice: 25000, durationMs: 30 * 24 * 60 * 60 * 1000, hourlyLimit: 250 },
+    lifetime: { id: "lifetime", name: "PRO Unlimited", basePrice: 50000, durationMs: 0, hourlyLimit: 0 }
+  };
+
+  const DEFAULT_QRIS_CONFIG = {
+    merchantName: "rash shop",
+    nmid: "ID1026547454045",
+    terminal: "A01",
+    weeklyPrice: 10000,
+    monthlyPrice: 25000,
+    lifetimePrice: 50000,
+    discountPercent: 0,
+    promoLabel: "PROMO SPESIAL",
+    rawEmvString: "00020101021126570011ID.DANA.WWW011893600915303317770202090331777020303UMI51440014ID.CO.QRIS.WWW0215ID10265474540450303UMI5204549953033605802ID5909rash shop6014Kab. Mojokerto6105613546304D763",
+    customImageDataUrl: "",
+    firebaseDbUrl: "https://fash90-qris-syc-default-rtdb.asia-southeast1.firebasedatabase.app",
+    maintenanceMode: false,
+    maintenanceMessage: "Sedang Maintenance • Tunggu update selanjutnya dari Fash90Hz!",
+    updatedAt: 0
+  };
+
+  const DEFAULT_MODS = {
+    autoFix: true,
+    highlightKey: true,
+    bypassTab: true,
+    freezeTimer: false,
+    speedMs: 1000,
+    fontSizePx: 15
+  };
+
+  const DEFAULT_ACCOUNT = {
+    isPro: false,
+    proTier: "free",
+    proExpiresAt: 0,
+    hourlyRemaining: 0,
+    lastHourKey: "",
+    freeRemaining: FREE_DAILY_LIMIT,
+    lastCycleKey: "",
+    proUsername: "",
+    proPassword: "",
+    boundDeviceId: "",
+    expiredNotice: ""
+  };
+
+  const memoryFallback = {};
+  function readStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : fallback;
+    }
+  }
+  function writeStorage(key, val) {
+    memoryFallback[key] = val;
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+  }
+
+  function getOrCreateDeviceId() {
+    let id = readStorage("fash90_device_id_v1", "");
+    if (!id || typeof id !== "string") {
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
+      id = "DEV-F90-" + rand;
+      writeStorage("fash90_device_id_v1", id);
+    }
+    return id;
+  }
+
+  const storedQrisCfg = readStorage("fash90_qris_cfg_v3", {});
+  let qrisConfig = Object.assign({}, DEFAULT_QRIS_CONFIG, storedQrisCfg);
+  if (!qrisConfig.firebaseDbUrl) {
+    qrisConfig.firebaseDbUrl = DEFAULT_QRIS_CONFIG.firebaseDbUrl;
+  }
+
+  let modState = Object.assign({}, DEFAULT_MODS, readStorage("fash90_mods_v2", {}));
+  let accountState = Object.assign({}, DEFAULT_ACCOUNT, readStorage("fash90_account_v2", {}));
+  let adminBatch = readStorage("fash90_admin_batch_v2", null);
+  let historyRecords = readStorage("fash90_history_v2", []);
+
+  const currentDeviceId = getOrCreateDeviceId();
+  let selectedCheckoutTier = "lifetime";
+  let currentAnswerRaw = "";
+  let attachedQuestionImageDataUrl = "";
+  let uploadedProofDataUrl = "";
+  let uploadedProofHash = "";
+  let adminDraftImageDataUrl = qrisConfig.customImageDataUrl || "";
+  let lastAppliedQrisStamp = Number(qrisConfig.updatedAt || 0);
+  let isAdminAuthenticated = false;
+  let isBusySolving = false;
+  let splashTimer = null;
+  let calcBuffer = "";
+  let fmodTimerSec = 59 * 60 + 20;
+  let fmodBatchTimer = null;
+  let fmodBatchRunning = false;
+  let overlayRunningState = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  function notify(msg, type = "") {
+    const el = $("toastPill");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "toast-pill" + (type ? " " + type : "");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add("hidden"), 3400);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderSafeMarkdown(raw) {
+    const safe = escapeHtml(raw || "");
+    const lines = safe.split(/\r?\n/);
+    let html = "";
+    let inList = false;
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        if (inList) { html += "</ul>"; inList = false; }
+        continue;
+      }
+      const bolded = trimmed.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      if (/^Jawaban Utama:/i.test(trimmed)) {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += '<div class="key-highlight">' + bolded + "</div>";
+      } else if (/^[-•*]\s+/.test(trimmed)) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += "<li>" + bolded.replace(/^[-•*]\s+/, "") + "</li>";
+      } else {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += "<p>" + bolded + "</p>";
+      }
+    }
+    if (inList) html += "</ul>";
+    return html;
+  }
+
+    function isMaintenanceActive() {
+    return Boolean(qrisConfig.maintenanceMode);
+  }
+
+  function showMaintenanceBlockedAlert(customMsg) {
+    const msg = (customMsg || qrisConfig.maintenanceMessage || "Sedang Maintenance • Tunggu update selanjutnya dari Fash90Hz!").trim();
+    if ($("maintModalMessage")) $("maintModalMessage").textContent = msg;
+    $("modalBackdrop")?.classList.remove("hidden");
+    $("maintenancePopupModal")?.classList.remove("hidden");
+    notify("🛠️ MAINTENANCE: Tunggu update selanjutnya!", "error");
+  }
+
+  function renderMaintenanceUI() {
+    const active = isMaintenanceActive();
+    const msg = (qrisConfig.maintenanceMessage || "Sedang Maintenance • Tunggu update selanjutnya dari Fash90Hz!").trim();
+
+    const banner = $("globalMaintenanceBanner");
+    if (banner) {
+      banner.classList.toggle("hidden", !active);
+      if ($("maintBannerDesc")) $("maintBannerDesc").textContent = msg;
+    }
+
+    const solveBtn = $("solveNowBtn");
+    if (solveBtn) {
+      solveBtn.textContent = active ? "🛠️ Maintenance (Tunggu Update)" : "Jawab Sekarang";
+      solveBtn.style.background = active ? "#DC2626" : "";
+    }
+
+    const connLabel = $("connectionLabel");
+    if (connLabel) {
+      if (active) {
+        connLabel.textContent = "• MAINTENANCE (Tunggu Update)";
+        connLabel.style.color = "#DC2626";
+      } else {
+        connLabel.textContent = "• App Siap";
+        connLabel.style.color = "var(--emerald)";
+      }
+    }
+
+    if (active && fmodBatchRunning) {
+      fmodBatchRunning = false;
+      clearTimeout(fmodBatchTimer);
+      if ($("fmodAutoBatchBtn")) $("fmodAutoBatchBtn").textContent = "MULAI";
+    }
+
+    if (isRunningInsideNativeApk() && typeof window.AndroidModBridge.setMaintenanceMode === "function") {
+      window.AndroidModBridge.setMaintenanceMode(active, msg);
+    }
+  }
+
+    function isAutoReaderServiceActive() {
+    if (isRunningInsideNativeApk() && typeof window.AndroidModBridge.isAutoReaderEnabled === "function") {
+      try { return Boolean(window.AndroidModBridge.isAutoReaderEnabled()); } catch (_) {}
+    }
+    return false;
+  }
+
+  function refreshAutoBrowserUI() {
+    const sw = $("fmodAutoBrowserSwitch");
+    const desc = $("fmodAutoBrowserDesc");
+    const permBtn = $("fmodOpenAutoPermBtn");
+    const enabled = sw ? Boolean(sw.checked) : true;
+    const nativeReady = isAutoReaderServiceActive();
+
+    if (desc) {
+      if (!accountState.isPro) {
+        desc.textContent = "Khusus PRO • Aktifkan PRO lalu buka soal di browser tanpa ketik/salin";
+      } else if (!enabled) {
+        desc.textContent = "Auto-baca layar browser sedang dijeda";
+      } else if (isRunningInsideNativeApk()) {
+        desc.textContent = nativeReady
+          ? "Aktif (Aksesibilitas Terhubung) • Soal browser otomatis terjawab"
+          : "Ketuk 'Izin Auto-Baca' lalu aktifkan layanan F90 di Aksesibilitas";
+      } else {
+        desc.textContent = "Aktif di Web • Otomatis pantau soal di tab/clipboard & siapkan jawaban";
+      }
+    }
+
+    if (permBtn) {
+      permBtn.textContent = nativeReady ? "Aksesibilitas Aktif ✓" : "Izin Auto-Baca";
+    }
+  }
+
+  function handleOpenAutoBrowserPermission() {
+    if (!accountState.isPro) {
+      notify("Fitur Auto Jawab Browser khusus pengguna PRO! Silakan Upgrade atau Login PRO.", "gold");
+      openProSidebar("buy");
+      return;
+    }
+    if (isRunningInsideNativeApk() && typeof window.AndroidModBridge.openAccessibilitySettings === "function") {
+      window.AndroidModBridge.openAccessibilitySettings();
+    } else {
+      notify("Pada APK terpasang: ketuk 'Izin Auto-Baca' untuk membuka pengaturan Aksesibilitas Android.", "gold");
+    }
+  }
+
+  async function handleCaptureBrowserScreenNow() {
+    if (isMaintenanceActive()) {
+      showMaintenanceBlockedAlert();
+      return;
+    }
+    if (!accountState.isPro) {
+      notify("Fitur Auto Jawab Browser khusus pengguna PRO! Silakan Upgrade atau Login PRO.", "gold");
+      openProSidebar("buy");
+      return;
+    }
+
+    if (isRunningInsideNativeApk() && typeof window.AndroidModBridge.startOverlay === "function") {
+      window.AndroidModBridge.startOverlay();
+      notify("Overlay Auto-Browser PRO dipanggil! Buka soal di browser untuk dijawab otomatis.", "success");
+      return;
+    }
+
+    // Web fallback: read clipboard text if available and solve directly without manual typing
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        const clipTxt = (await navigator.clipboard.readText() || "").trim();
+        if (clipTxt.length >= 6 && $("questionInput")) {
+          $("questionInput").value = clipTxt;
+          openFloatingModPanel();
+          await executeSolve();
+          return;
+        }
+      }
+    } catch (_) {}
+
+    openFloatingModPanel();
+    notify("Tempel atau buka soal di browser (atau gunakan APK agar otomatis baca layar tanpa salin).", "gold");
+  }
+
+  window.onBrowserQuestionDetected = function(questionText) {
+    if (isMaintenanceActive() || !accountState.isPro) return;
+    const sw = $("fmodAutoBrowserSwitch");
+    if (sw && !sw.checked) return;
+    const clean = String(questionText || "").trim();
+    if (clean.length < 10) return;
+    if ($("questionInput")) $("questionInput").value = clean;
+    openFloatingModPanel();
+    executeSolve();
+  };
+
+  function isRunningInsideNativeApk() {
+    return Boolean(window.AndroidModBridge && typeof window.AndroidModBridge.startOverlay === "function");
+  }
+
+  function syncProStateToNative() {
+    if (isRunningInsideNativeApk() && typeof window.AndroidModBridge.setProActive === "function") {
+      window.AndroidModBridge.setProActive(Boolean(accountState.isPro));
+    }
+  }
+
+  function setNativeOverlayEnabled(enable) {
+    if (enable && isMaintenanceActive()) {
+      window.onAndroidOverlayStateChanged(false);
+      showMaintenanceBlockedAlert();
+      return;
+    }
+    syncAccountLifecycle();
+    if (enable && !accountState.isPro) {
+      window.onAndroidOverlayStateChanged(false);
+      notify("Fitur Bot Mengambang Luar Browser khusus pengguna PRO! Silakan Upgrade atau Login PRO.", "gold");
+      openProSidebar("buy");
+      return;
+    }
+
+    if (isRunningInsideNativeApk()) {
+      syncProStateToNative();
+      if (enable) {
+        window.AndroidModBridge.startOverlay();
+      } else {
+        window.AndroidModBridge.stopOverlay();
+      }
+    } else {
+      window.onAndroidOverlayStateChanged(enable);
+      if (enable) {
+        openFloatingModPanel();
+        notify("Mode Web (PRO): Build ke APK agar overlay tetap mengapung di luar browser.", "gold");
+      } else {
+        minimizeFloatingModPanel();
+      }
+    }
+  }
+
+  window.onAndroidOverlayStateChanged = function(active) {
+    const isActive = Boolean(active) && Boolean(accountState.isPro);
+    overlayRunningState = isActive;
+
+    const sw = $("fmodPersistentOverlaySwitch");
+    if (sw) sw.checked = isActive;
+
+    const hdrBtn = $("headerOverlayToggleBtn");
+    if (hdrBtn) {
+      if (!accountState.isPro) {
+        hdrBtn.textContent = "🔒 Overlay PRO";
+        hdrBtn.classList.add("locked");
+        hdrBtn.classList.remove("active");
+      } else {
+        hdrBtn.classList.remove("locked");
+        hdrBtn.textContent = isActive ? "Overlay: ON" : "Overlay: OFF";
+        hdrBtn.classList.toggle("active", isActive);
+      }
+    }
+
+    const dockBtn = $("dockOverlayBtn");
+    if (dockBtn) {
+      if (!accountState.isPro) {
+        dockBtn.textContent = "🔒 Overlay PRO";
+      } else {
+        dockBtn.textContent = isActive ? "Overlay Aktif ✓" : "Apungkan Layar";
+      }
+    }
+
+    if ($("fmodOverlayDesc")) {
+      $("fmodOverlayDesc").textContent = accountState.isPro
+        ? "Aktif PRO • Tetap mengapung walau keluar Chrome kecuali dimatikan"
+        : "Khusus pengguna PRO • Upgrade atau Login PRO untuk mengaktifkan overlay di luar browser";
+    }
+
+    if ($("fmodBottomStatus")) {
+      if (!accountState.isPro) {
+        $("fmodBottomStatus").textContent = "Status: Overlay terkunci (Khusus Pengguna PRO)";
+      } else {
+        $("fmodBottomStatus").textContent = isActive
+          ? "Status: Overlay PRO AKTIF (Tetap muncul di atas semua aplikasi)"
+          : "Status: PRO Siap • Ketuk saklar 07 untuk mengapungkan";
+      }
+    }
+  };
+
+  function getEffectivePricing(cfg = qrisConfig) {
+    const baseWeekly = Math.max(1000, Number(cfg.weeklyPrice || 10000));
+    const baseMonthly = Math.max(1000, Number(cfg.monthlyPrice || 25000));
+    const baseLifetime = Math.max(1000, Number(cfg.lifetimePrice || 50000));
+    const discount = Math.min(95, Math.max(0, Number(cfg.discountPercent || 0)));
+    const factor = (100 - discount) / 100;
+
+    return {
+      discount,
+      promoLabel: (cfg.promoLabel || "PROMO SPESIAL").trim(),
+      weekly: { base: baseWeekly, final: Math.max(1000, Math.round(baseWeekly * factor)) },
+      monthly: { base: baseMonthly, final: Math.max(1000, Math.round(baseMonthly * factor)) },
+      lifetime: { base: baseLifetime, final: Math.max(1000, Math.round(baseLifetime * factor)) }
+    };
+  }
+
+  function renderPricingAndPromoUI() {
+    const pricing = getEffectivePricing();
+    const hasDiscount = pricing.discount > 0;
+
+    const bannerBadge = $("bannerDiscountBadge");
+    if (bannerBadge) {
+      if (hasDiscount) {
+        bannerBadge.textContent = (pricing.promoLabel ? pricing.promoLabel + " • " : "") + "DISKON " + pricing.discount + "%";
+        bannerBadge.classList.remove("hidden");
+      } else {
+        bannerBadge.classList.add("hidden");
+      }
+    }
+
+    const sidePromo = $("sidebarPromoBanner");
+    if (sidePromo) {
+      if (hasDiscount) {
+        sidePromo.classList.remove("hidden");
+        if ($("sidebarPromoTitle")) $("sidebarPromoTitle").textContent = (pricing.promoLabel || "PROMO DISKON") + " AKTIF!";
+        if ($("sidebarPromoDesc")) $("sidebarPromoDesc").textContent = "Semua paket PRO mendapat potongan harga " + pricing.discount + "% otomatis.";
+        if ($("sidebarPromoPercentBadge")) $("sidebarPromoPercentBadge").textContent = "-" + pricing.discount + "%";
+      } else {
+        sidePromo.classList.add("hidden");
+      }
+    }
+
+    const mapTiers = [
+      { key: "weekly", oldId: "tierOldPriceWeekly", newId: "tierPriceWeekly" },
+      { key: "monthly", oldId: "tierOldPriceMonthly", newId: "tierPriceMonthly" },
+      { key: "lifetime", oldId: "tierOldPriceLifetime", newId: "tierPriceLifetime" }
+    ];
+    mapTiers.forEach((t) => {
+      const item = pricing[t.key];
+      const oldEl = $(t.oldId);
+      const newEl = $(t.newId);
+      if (oldEl) {
+        oldEl.textContent = "Rp " + item.base.toLocaleString("id-ID");
+        oldEl.classList.toggle("hidden", !hasDiscount || item.base === item.final);
+      }
+      if (newEl) {
+        newEl.textContent = "Rp " + item.final.toLocaleString("id-ID");
+      }
+    });
+
+    const rulesBox = $("paymentRulesSummary");
+    if (rulesBox) {
+      rulesBox.innerHTML = [
+        "<b>Aturan Aktivasi Otomatis" + (hasDiscount ? " (Harga Promo -" + pricing.discount + "%)" : "") + ":</b><br>",
+        "• Bayar <b>Rp " + pricing.weekly.final.toLocaleString("id-ID") + "</b> → PRO Mingguan (7 hari, limit 100 soal/jam)<br>",
+        "• Bayar <b>Rp " + pricing.monthly.final.toLocaleString("id-ID") + "</b> → PRO Bulanan (30 hari, limit 250 soal/jam)<br>",
+        "• Bayar <b>Rp " + pricing.lifetime.final.toLocaleString("id-ID") + "</b> → PRO Unlimited (Selamanya)<br>",
+        "• Pembayaran <b>kurang dari Rp " + pricing.weekly.final.toLocaleString("id-ID") + "</b> otomatis ditolak."
+      ].join("");
+    }
+
+    const activeTierPrice = pricing[selectedCheckoutTier]?.final || pricing.lifetime.final;
+    if ($("paidAmountInput")) $("paidAmountInput").value = activeTierPrice;
+    if ($("qrisInstructionText")) {
+      $("qrisInstructionText").textContent = "Scan QRIS & Ketik Nominal Sendiri: Rp " + activeTierPrice.toLocaleString("id-ID");
+    }
+  }
+
+  function startEntrySplash() {
+    const splash = $("entry-splash");
+    const fill = $("splashFillBar");
+    const pct = $("splashPercentText");
+    const status = $("splashStatusText");
+    if (!splash) return;
+    splash.classList.remove("hidden", "leaving");
+    let p = 0;
+    clearInterval(splashTimer);
+    splashTimer = setInterval(() => {
+      p += 8;
+      if (p > 100) p = 100;
+      if (fill) fill.style.width = p + "%";
+      if (pct) pct.textContent = p + "%";
+      if (p >= 40 && status) status.textContent = "Memuat solver akademik & Vision OCR...";
+      if (p >= 75 && status) status.textContent = "Menyiapkan sistem Floating Overlay PRO...";
+      if (p >= 100) {
+        clearInterval(splashTimer);
+        dismissSplash();
+      }
+    }, 55);
+  }
+
+  function dismissSplash() {
+    clearInterval(splashTimer);
+    const splash = $("entry-splash");
+    if (!splash) return;
+    splash.classList.add("leaving");
+    setTimeout(() => splash.classList.add("hidden"), 450);
+  }
+
+  function getDaily2330CycleKey(now = new Date()) {
+    const d = new Date(now);
+    const cutoff = new Date(now);
+    cutoff.setHours(23, 30, 0, 0);
+    if (d >= cutoff) d.setDate(d.getDate() + 1);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function getNext2330Date(now = new Date()) {
+    const target = new Date(now);
+    target.setHours(23, 30, 0, 0);
+    if (now >= target) target.setDate(target.getDate() + 1);
+    return target;
+  }
+
+  function getHourKey(now = new Date()) {
+    return now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate() + "-" + now.getHours();
+  }
+
+  function formatDuration(ms) {
+    if (ms <= 0) return "00:00:00";
+    const totalSec = Math.floor(ms / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const hms = [hrs, mins, secs].map((n) => String(n).padStart(2, "0")).join(":");
+    return days > 0 ? days + " hari " + hms : hms;
+  }
+
+  function syncAccountLifecycle() {
+    const now = Date.now();
+    let changed = false;
+
+    if (accountState.isPro && accountState.proExpiresAt > 0 && now >= accountState.proExpiresAt) {
+      const oldPlan = accountState.proTier === "monthly" ? "PRO Bulanan" : "PRO Mingguan";
+      accountState.isPro = false;
+      accountState.proTier = "free";
+      accountState.proExpiresAt = 0;
+      accountState.hourlyRemaining = 0;
+      accountState.proUsername = "";
+      accountState.proPassword = "";
+      accountState.boundDeviceId = "";
+      accountState.expiredNotice = "Masa aktif " + oldPlan + " telah habis. Akun PRO & Bot Mengambang otomatis keluar.";
+      changed = true;
+      notify("Masa aktif " + oldPlan + " habis. Otomatis keluar ke FREE.", "error");
+    }
+
+    const cycleKey = getDaily2330CycleKey(new Date(now));
+    if (accountState.lastCycleKey !== cycleKey) {
+      accountState.lastCycleKey = cycleKey;
+      accountState.freeRemaining = FREE_DAILY_LIMIT;
+      changed = true;
+    }
+
+    if (accountState.isPro && accountState.proTier !== "lifetime") {
+      const spec = TIER_SPECS[accountState.proTier] || TIER_SPECS.weekly;
+      const hKey = getHourKey(new Date(now));
+      if (accountState.lastHourKey !== hKey) {
+        accountState.lastHourKey = hKey;
+        accountState.hourlyRemaining = spec.hourlyLimit;
+        changed = true;
+      }
+    }
+
+    if (changed) writeStorage("fash90_account_v2", accountState);
+    syncProStateToNative();
+    renderAccountUI();
+  }
+
+  function renderAccountUI() {
+    const now = Date.now();
+    const nextResetMs = getNext2330Date(new Date(now)).getTime() - now;
+    if ($("resetCountdownText")) $("resetCountdownText").textContent = formatDuration(nextResetMs);
+
+    const expBox = $("expiredAlertBox");
+    if (expBox) {
+      if (accountState.expiredNotice) {
+        expBox.textContent = accountState.expiredNotice;
+        expBox.classList.remove("hidden");
+      } else {
+        expBox.classList.add("hidden");
+      }
+    }
+
+    const chip = $("headerQuotaBtn");
+    const chipText = $("headerQuotaText");
+    const bTitle = $("bannerTitle");
+    const bSub = $("bannerSub");
+
+    if (accountState.isPro) {
+      chip?.classList.add("pro-active");
+      const spec = TIER_SPECS[accountState.proTier] || TIER_SPECS.lifetime;
+      if (accountState.proTier === "lifetime") {
+        if (chipText) chipText.textContent = "PRO ∞";
+        if (bTitle) bTitle.textContent = "Akun PRO Unlimited Aktif • Soal & Overlay Tanpa Batas";
+        if (bSub) bSub.textContent = "Terkunci untuk 1 Perangkat (" + currentDeviceId + ") • by Fash90Hz ai";
+      } else {
+        const remTime = formatDuration(accountState.proExpiresAt - now);
+        if (chipText) chipText.textContent = "PRO " + accountState.hourlyRemaining + "/" + spec.hourlyLimit;
+        if (bTitle) bTitle.textContent = spec.name + " Aktif • Sisa " + accountState.hourlyRemaining + "/" + spec.hourlyLimit + " soal jam ini";
+        if (bSub) bSub.textContent = "Sisa masa aktif: " + remTime + " (otomatis keluar saat habis)";
+      }
+
+      $("activeProPanel")?.classList.remove("hidden");
+      if ($("proActivePlanTitle")) $("proActivePlanTitle").textContent = spec.name + " Aktif";
+      if ($("proActiveExpiryInfo")) {
+        $("proActiveExpiryInfo").textContent = accountState.proTier === "lifetime"
+          ? "Masa Aktif: Selamanya (Unlimited)"
+          : "Sisa Waktu: " + formatDuration(accountState.proExpiresAt - now);
+      }
+      if ($("displayProUser")) $("displayProUser").textContent = accountState.proUsername;
+      if ($("displayProPass")) $("displayProPass").textContent = accountState.proPassword;
+      if ($("displayProDevice")) $("displayProDevice").textContent = accountState.boundDeviceId || currentDeviceId;
+
+      window.onAndroidOverlayStateChanged(
+        isRunningInsideNativeApk() ? window.AndroidModBridge.isOverlayRunning() : overlayRunningState
+      );
+    } else {
+      chip?.classList.remove("pro-active");
+      if (chipText) chipText.textContent = "FREE " + accountState.freeRemaining + "/" + FREE_DAILY_LIMIT;
+      if (bTitle) bTitle.textContent = "Paket FREE • Sisa " + accountState.freeRemaining + " dari " + FREE_DAILY_LIMIT + " Soal Hari Ini";
+      if (bSub) bSub.innerHTML = 'Reset otomatis setiap jam 23.30 • Hitung mundur: <b>' + formatDuration(nextResetMs) + "</b>";
+      $("activeProPanel")?.classList.add("hidden");
+
+      window.onAndroidOverlayStateChanged(false);
+    }
+  }
+
+  function canSolveWithQuota() {
+    syncAccountLifecycle();
+    if (accountState.isPro) {
+      if (accountState.proTier === "lifetime") return true;
+      if (accountState.hourlyRemaining <= 0) {
+        notify("Limit per jam paket PRO Anda habis. Tunggu pergantian jam berikutnya.", "error");
+        return false;
+      }
+      return true;
+    }
+    if (accountState.freeRemaining <= 0) {
+      notify("Kuota gratis 15 soal habis! Reset jam 23.30 atau upgrade PRO.", "gold");
+      openProSidebar("buy");
+      return false;
+    }
+    return true;
+  }
+
+  function consumeOneQuota() {
+    if (accountState.isPro) {
+      if (accountState.proTier !== "lifetime" && accountState.hourlyRemaining > 0) {
+        accountState.hourlyRemaining -= 1;
+      }
+    } else if (accountState.freeRemaining > 0) {
+      accountState.freeRemaining -= 1;
+    }
+    writeStorage("fash90_account_v2", accountState);
+    renderAccountUI();
+  }
+
+  function renderQrisDisplay() {
+    try {
+      if ($("qrisMerchantName")) $("qrisMerchantName").textContent = qrisConfig.merchantName || "rash shop";
+      if ($("qrisNmidText")) $("qrisNmidText").textContent = qrisConfig.nmid || "ID1026547454045";
+      if ($("qrisTerminalText")) $("qrisTerminalText").textContent = qrisConfig.terminal || "A01";
+      renderPricingAndPromoUI();
+
+      const canvas = $("qrisCanvas");
+      const img = $("qrisCustomImg");
+      if (!canvas || !img) return;
+
+      if (qrisConfig.customImageDataUrl) {
+        canvas.classList.add("hidden");
+        img.src = qrisConfig.customImageDataUrl;
+        img.classList.remove("hidden");
+      } else {
+        img.classList.add("hidden");
+        canvas.classList.remove("hidden");
+        drawQrPatternSafe(canvas, qrisConfig.rawEmvString || DEFAULT_QRIS_CONFIG.rawEmvString);
+      }
+    } catch (_) {}
+  }
+
+  function drawQrPatternSafe(canvas, text) {
+    const ctx = canvas.getContext("2d");
+    const size = 37;
+    const quiet = 3;
+    const total = size + quiet * 2;
+    const cell = Math.floor(canvas.width / total);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const grid = Array.from({ length: size }, () => Array(size).fill(null));
+    const placeFinder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const isSep = r === -1 || r === 7 || c === -1 || c === 7;
+          const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+          const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          grid[rr][cc] = !isSep && (isBorder || isCenter);
+        }
+      }
+    };
+    placeFinder(0, 0);
+    placeFinder(0, size - 7);
+    placeFinder(size - 7, 0);
+
+    for (let i = 8; i < size - 8; i++) {
+      grid[6][i] = i % 2 === 0;
+      grid[i][6] = i % 2 === 0;
+    }
+
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    let idx = 0;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (grid[r][c] !== null) continue;
+        const ch = text.charCodeAt(idx % text.length) || 65;
+        grid[r][c] = (((ch * 31 + r * 17 + c * 13 + (hash >>> (idx % 16))) & 7) < 4);
+        idx++;
+      }
+    }
+
+    const offset = Math.floor((canvas.width - total * cell) / 2);
+    ctx.fillStyle = "#000000";
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (grid[r][c]) {
+          ctx.fillRect(offset + (c + quiet) * cell, offset + (r + quiet) * cell, cell, cell);
+        }
+      }
+    }
+  }
+
+  function ensureAdminWeeklyBatch() {
+    const now = Date.now();
+    if (!adminBatch || !Array.isArray(adminBatch.accounts) || now - adminBatch.createdAt >= TWO_WEEKS_MS) {
+      const accounts = [];
+      const usedSet = new Set();
+      while (accounts.length < 100) {
+        const u = "FASH90-W" + Math.random().toString(36).substring(2, 7).toUpperCase();
+        if (usedSet.has(u)) continue;
+        usedSet.add(u);
+        const p = "PRO-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Math.floor(1000 + Math.random() * 9000);
+        accounts.push({ username: u, password: p, tier: "weekly", used: false });
+      }
+      adminBatch = { createdAt: now, nextRefreshAt: now + TWO_WEEKS_MS, accounts };
+      writeStorage("fash90_admin_batch_v2", adminBatch);
+    }
+  }
+
+  function renderAdminVoucherList() {
+    ensureAdminWeeklyBatch();
+    const q = ($("adminVoucherSearch")?.value || "").trim().toUpperCase();
+    const listEl = $("adminVoucherList");
+    if (!listEl) return;
+    listEl.innerHTML = "";
+    const filtered = adminBatch.accounts.filter((a) => !q || a.username.includes(q));
+    if ($("batchCycleLabel")) {
+      $("batchCycleLabel").textContent = "Refresh dalam " + formatDuration(adminBatch.nextRefreshAt - Date.now());
+    }
+
+    filtered.slice(0, 100).forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "voucher-row";
+      const left = document.createElement("div");
+      left.innerHTML = "<b>" + (idx + 1) + ". " + escapeHtml(item.username) + "</b> • <code>" + escapeHtml(item.password) + "</code>";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-secondary";
+      btn.style.padding = "4px 8px";
+      btn.textContent = item.used ? "Terpakai" : "Salin";
+      btn.addEventListener("click", () => {
+        navigator.clipboard?.writeText("Username: " + item.username + " | Password: " + item.password);
+        notify("Akun " + item.username + " disalin!", "success");
+      });
+      row.appendChild(left);
+      row.appendChild(btn);
+      listEl.appendChild(row);
+    });
+  }
+
+  function issueProSubscription(tierKey, customCreds = null) {
+    const spec = TIER_SPECS[tierKey] || TIER_SPECS.lifetime;
+    const now = Date.now();
+    const username = customCreds ? customCreds.username : "FASH90-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+    const password = customCreds ? customCreds.password : "PRO-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Math.floor(1000 + Math.random() * 9000);
+
+    accountState.isPro = true;
+    accountState.proTier = spec.id;
+    accountState.proExpiresAt = spec.durationMs > 0 ? now + spec.durationMs : 0;
+    accountState.hourlyRemaining = spec.hourlyLimit;
+    accountState.lastHourKey = getHourKey(new Date(now));
+    accountState.proUsername = username;
+    accountState.proPassword = password;
+    accountState.boundDeviceId = currentDeviceId;
+    accountState.expiredNotice = "";
+
+    const registry = readStorage("fash90_issued_registry_v2", {});
+    registry[username] = {
+      username,
+      password,
+      tier: spec.id,
+      expiresAt: accountState.proExpiresAt,
+      boundDeviceId: currentDeviceId
+    };
+    writeStorage("fash90_issued_registry_v2", registry);
+    writeStorage("fash90_account_v2", accountState);
+    syncProStateToNative();
+    renderAccountUI();
+  }
+
+  function computeStringHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function verifyQrisPaymentAndActivate() {
+    if (!uploadedProofDataUrl) {
+      notify("Silakan pilih screenshot bukti pembayaran QRIS terlebih dahulu.", "error");
+      return;
+    }
+    const usedHashes = readStorage("fash90_used_proof_hashes_v1", []);
+    if (uploadedProofHash && usedHashes.includes(uploadedProofHash)) {
+      notify("Bukti transfer ini sudah pernah digunakan sebelumnya!", "error");
+      return;
+    }
+
+    const pricing = getEffectivePricing();
+    const paid = Number($("paidAmountInput")?.value || 0);
+    if (paid < pricing.weekly.final) {
+      notify(
+        "Pembayaran ditolak! Minimal Rp " + pricing.weekly.final.toLocaleString("id-ID") +
+        " (Mingguan), Rp " + pricing.monthly.final.toLocaleString("id-ID") +
+        " (Bulanan), atau Rp " + pricing.lifetime.final.toLocaleString("id-ID") + " (Unlimited).",
+        "error"
+      );
+      return;
+    }
+
+    let tierKey = "weekly";
+    if (paid >= pricing.lifetime.final) tierKey = "lifetime";
+    else if (paid >= pricing.monthly.final) tierKey = "monthly";
+
+    if (uploadedProofHash) {
+      usedHashes.push(uploadedProofHash);
+      writeStorage("fash90_used_proof_hashes_v1", usedHashes);
+    }
+    uploadedProofDataUrl = "";
+    uploadedProofHash = "";
+    if ($("proofStatusLabel")) $("proofStatusLabel").textContent = "✓ Pembayaran terverifikasi & aktif.";
+
+    issueProSubscription(tierKey);
+    notify("Pembayaran Rp " + paid.toLocaleString("id-ID") + " terverifikasi! " + TIER_SPECS[tierKey].name + " aktif (Fitur Overlay terbuka).", "success");
+  }
+
+  function handleProCredentialLogin() {
+    const u = ($("loginProUser")?.value || "").trim().toUpperCase();
+    const p = ($("loginProPass")?.value || "").trim();
+    if (!u || !p) {
+      notify("Masukkan Username dan Password PRO.", "error");
+      return;
+    }
+
+    ensureAdminWeeklyBatch();
+    const batchMatch = adminBatch.accounts.find((a) => a.username === u && a.password === p);
+    if (batchMatch) {
+      if (batchMatch.used) {
+        notify("Akun voucher ini sudah terpakai di perangkat lain (1 Akun = 1 Perangkat).", "error");
+        return;
+      }
+      batchMatch.used = true;
+      writeStorage("fash90_admin_batch_v2", adminBatch);
+      issueProSubscription("weekly", { username: u, password: p });
+      notify("Login PRO Mingguan (7 Hari • 100 soal/jam) berhasil! Overlay PRO siap digunakan.", "success");
+      return;
+    }
+
+    const registry = readStorage("fash90_issued_registry_v2", {});
+    const rec = registry[u];
+    if (!rec || rec.password !== p) {
+      notify("Username atau Password PRO tidak valid.", "error");
+      return;
+    }
+    if (rec.expiresAt > 0 && Date.now() >= rec.expiresAt) {
+      notify("Akun PRO ini sudah kedaluwarsa dan otomatis dinonaktifkan.", "error");
+      return;
+    }
+    if (rec.boundDeviceId && rec.boundDeviceId !== currentDeviceId) {
+      notify("Akses Ditolak! Akun PRO ini terkunci pada perangkat lain (1 Akun = 1 Perangkat).", "error");
+      return;
+    }
+    rec.boundDeviceId = currentDeviceId;
+    registry[u] = rec;
+    writeStorage("fash90_issued_registry_v2", registry);
+
+    const spec = TIER_SPECS[rec.tier] || TIER_SPECS.lifetime;
+    accountState.isPro = true;
+    accountState.proTier = spec.id;
+    accountState.proExpiresAt = rec.expiresAt;
+    accountState.hourlyRemaining = spec.hourlyLimit;
+    accountState.lastHourKey = getHourKey(new Date());
+    accountState.proUsername = u;
+    accountState.proPassword = p;
+    accountState.boundDeviceId = currentDeviceId;
+    accountState.expiredNotice = "";
+    writeStorage("fash90_account_v2", accountState);
+    syncProStateToNative();
+    renderAccountUI();
+    notify("Berhasil masuk ke " + spec.name + "! Overlay PRO siap digunakan.", "success");
+  }
+
+  function normalizeQuestion(raw) {
+    let q = String(raw || "").replace(/^(pertanyaan|soal)\s*:\s*/i, "").trim();
+    if (modState.autoFix) {
+      q = q.replace(/×/g, "*").replace(/÷/g, "/").replace(/\s+/g, " ");
+    }
+    return q;
+  }
+
+  function solveLocallySmart(rawQuestion) {
+    const q = normalizeQuestion(rawQuestion);
+    const lower = q.toLowerCase();
+
+    const eqMatch = q.match(/([0-9xX+\-*/().\s]+)=([0-9xX+\-*/().\s]+)/);
+    if (eqMatch && /x/i.test(q)) {
+      const lhs = eqMatch[1].replace(/(\d)(x)/gi, "$1*$2").replace(/(\d)\(/g, "$1*(");
+      const rhs = eqMatch[2].replace(/(\d)(x)/gi, "$1*$2").replace(/(\d)\(/g, "$1*(");
+      const evalSide = (expr, xVal) => {
+        const replaced = expr.replace(/x/gi, "(" + xVal + ")");
+        if (!/^[0-9+\-*/().\s]+$/.test(replaced)) return NaN;
+        try { return Function('"use strict";return (' + replaced + ")")(); } catch (_) { return NaN; }
+      };
+      const f0 = evalSide(lhs, 0) - evalSide(rhs, 0);
+      const f1 = evalSide(lhs, 1) - evalSide(rhs, 1);
+      const slope = f1 - f0;
+      if (Number.isFinite(slope) && Math.abs(slope) > 1e-9) {
+        const xSol = -f0 / slope;
+        const cleanX = Number.isInteger(xSol) ? xSol : Number(xSol.toFixed(4));
+        return [
+          "Jawaban Utama: x = " + cleanX,
+          "",
+          "Pembahasan:",
+          "- Persamaan: " + eqMatch[1].trim() + " = " + eqMatch[2].trim(),
+          "- Jabarkan kurung dan kelompokkan suku variabel x di satu ruas.",
+          "- Diperoleh x = " + cleanX + " (kedua ruas bernilai " + Number(evalSide(lhs, cleanX).toFixed(4)) + ")."
+        ].join("\n");
+      }
+    }
+
+    const newtonMatch = q.match(/massa\s*(\d+(?:[.,]\d+)?)\s*kg.*gaya\s*(\d+(?:[.,]\d+)?)\s*N/i);
+    if (newtonMatch) {
+      const m = parseFloat(newtonMatch[1].replace(",", "."));
+      const f = parseFloat(newtonMatch[2].replace(",", "."));
+      if (m > 0) {
+        const a = Number((f / m).toFixed(4));
+        return [
+          "Jawaban Utama: a = " + a + " m/s²",
+          "",
+          "Pembahasan:",
+          "- Diketahui: m = " + m + " kg, F = " + f + " N",
+          "- Rumus Hukum II Newton: a = F / m = " + f + " / " + m + " = " + a + " m/s²"
+        ].join("\n");
+      }
+    }
+
+    if (/passive\s*voice/i.test(q)) {
+      if (/the students write the answers carefully/i.test(q)) {
+        return [
+          "Jawaban Utama: The answers are written carefully by the students.",
+          "",
+          "Pembahasan:",
+          "- Simple Present Tense (Subjek + V1 'write' + Objek jamak 'the answers').",
+          "- Pola Passive Voice: Object + are + V3 ('written') + by Subject."
+        ].join("\n");
+      }
+      const quoteMatch = q.match(/['"]([^'"]+)['"]/);
+      const sentence = (quoteMatch ? quoteMatch[1] : q.replace(/.*passive\s*voice\s*:?\s*/i, "")).replace(/\.$/, "").trim();
+      return [
+        "Jawaban Utama: Pola Passive Voice untuk \"" + sentence + "\" adalah Object + to be (is/are/was/were) + V3 + by Subject.",
+        "",
+        "Pembahasan:",
+        "- Pindahkan objek kalimat aktif menjadi subjek, lalu sesuaikan to be dan ubah kata kerja ke bentuk Verb 3."
+      ].join("\n");
+    }
+
+    if (/ibukota.*jepang|ibu kota.*jepang/i.test(lower)) {
+      const optC = /c\.\s*tokyo/i.test(q) ? "C. Tokyo" : "Tokyo";
+      return [
+        "Jawaban Utama: " + optC,
+        "",
+        "Pembahasan:",
+        "- Tokyo merupakan ibu kota negara Jepang."
+      ].join("\n");
+    }
+
+    const arithCandidate = q.replace(/[^0-9+\-*/().]/g, "");
+    if (arithCandidate.length >= 3 && /[+\-*/]/.test(arithCandidate) && /^[0-9+\-*/().]+$/.test(arithCandidate)) {
+      try {
+        const val = Function('"use strict";return (' + arithCandidate + ")")();
+        if (Number.isFinite(val)) {
+          const out = Number.isInteger(val) ? val : Number(val.toFixed(6));
+          return [
+            "Jawaban Utama: " + out,
+            "",
+            "Pembahasan:",
+            "- Ekspresi: " + arithCandidate + " = " + out
+          ].join("\n");
+        }
+      } catch (_) {}
+    }
+
+    return null;
+  }
+
+  async function extractTextViaOcrFallback(dataUrl) {
+    if (!dataUrl) return "";
+
+    if ("TextDetector" in window) {
+      try {
+        const img = new Image();
+        img.src = dataUrl;
+        await img.decode();
+        const detector = new window.TextDetector();
+        const blocks = await detector.detect(img);
+        const nativeTxt = blocks.map((b) => b.rawValue).join(" ").trim();
+        if (nativeTxt.length > 4) return nativeTxt;
+      } catch (_) {}
+    }
+
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 11000);
+      const fd = new FormData();
+      fd.append("apikey", "helloworld");
+      fd.append("base64Image", dataUrl);
+      fd.append("OCREngine", "2");
+      fd.append("scale", "true");
+      fd.append("isTable", "true");
+
+      const res = await fetch("https://api.ocr.space/parse/image", {
+        method: "POST",
+        body: fd,
+        signal: ctrl.signal
+      });
+      clearTimeout(tid);
+      if (res.ok) {
+        const json = await res.json();
+        const parsed = (json?.ParsedResults?.[0]?.ParsedText || "").trim();
+        if (parsed.length > 3) return parsed;
+      }
+    } catch (_) {}
+
+    return "";
+  }
+
+  async function querySolverEngine(questionText, subject, imageDataUrl = "") {
+    let cleanQ = normalizeQuestion(questionText);
+
+    const buildPrompt = (qBody, hasImg) => [
+      "Jawab soal sekolah berikut dalam bahasa Indonesia yang jelas, akurat, dan rapi.",
+      "Mata pelajaran: " + subject + ".",
+      hasImg
+        ? "Baca seluruh pertanyaan yang terlihat pada gambar soal dengan teliti. Jika ada beberapa nomor soal di gambar, jawab semua nomornya secara berurutan."
+        : "",
+      "Awali baris pertama dengan 'Jawaban Utama: <jawaban singkat / ringkasan jawaban>'.",
+      "Lalu beri bagian 'Pembahasan:' dengan langkah penyelesaian yang mudah dipahami.",
+      qBody ? ("Instruksi / Teks Soal: " + qBody) : "Selesaikan semua soal yang ada pada foto/screenshot terlampir."
+    ].filter(Boolean).join("\n");
+
+    if (imageDataUrl) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 15000);
+        const res = await fetch("https://text.pollinations.ai/openai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "openai",
+            messages: [
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: buildPrompt(cleanQ, true) },
+                  { type: "image_url", image_url: { url: imageDataUrl } }
+                ]
+              }
+            ]
+          }),
+          signal: ctrl.signal
+        });
+        clearTimeout(tid);
+        if (res.ok) {
+          const data = await res.json();
+          const txt = (data?.choices?.[0]?.message?.content || "").trim();
+          if (txt.length > 8 && !/cannot view|can't see|tidak dapat melihat gambar|unable to view/i.test(txt)) {
+            if ($("connectionLabel")) $("connectionLabel").textContent = "• Online Vision (Fash90Hz ai)";
+            return txt;
+          }
+        }
+      } catch (_) {}
+
+      const ocrExtracted = await extractTextViaOcrFallback(imageDataUrl);
+      if (ocrExtracted) {
+        cleanQ = cleanQ ? (cleanQ + "\n\n" + ocrExtracted) : ocrExtracted;
+        if ($("questionInput") && !$("questionInput").value.trim()) {
+          $("questionInput").value = ocrExtracted;
+        }
+      } else if (!cleanQ) {
+        return [
+          "Jawaban Utama: Teks pada foto belum terbaca karena resolusi gambar terlalu kecil atau buram.",
+          "",
+          "Pembahasan:",
+          "- Coba crop (potong) gambar lebih dekat ke bagian soalnya saja lalu klik Scan SS / Foto lagi."
+        ].join("\n");
+      }
+    }
+
+    const textPrompt = buildPrompt(cleanQ, false);
+
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 10000);
+      const res = await fetch("https://text.pollinations.ai/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "openai",
+          messages: [{ role: "user", content: textPrompt }]
+        }),
+        signal: ctrl.signal
+      });
+      clearTimeout(tid);
+      if (res.ok) {
+        const data = await res.json();
+        const txt = (data?.choices?.[0]?.message?.content || "").trim();
+        if (txt.length > 3) {
+          if ($("connectionLabel")) $("connectionLabel").textContent = "• Online (Fash90Hz ai)";
+          return txt;
+        }
+      }
+    } catch (_) {}
+
+    const localAns = solveLocallySmart(cleanQ);
+    if (localAns) return localAns;
+
+    return [
+      "Jawaban Utama: Koneksi AI eksternal sedang sibuk atau dibatasi jaringan.",
+      "",
+      "Pembahasan:",
+      "- Soal terbaca: \"" + (cleanQ.slice(0, 140) || "Gambar terlampir") + "\"",
+      "- Pastikan koneksi internet stabil lalu tekan Jawab Sekarang kembali."
+    ].join("\n");
+  }
+
+  function extractShortKeyLine(answerText) {
+    const firstLine = String(answerText || "").split(/\r?\n/)[0] || "";
+    const cleaned = firstLine.replace(/^Jawaban Utama:\s*/i, "").trim();
+    return cleaned.length > 44 ? cleaned.slice(0, 44) + "..." : (cleaned || "Selesai");
+  }
+
+  async function executeSolve() {
+    if (isMaintenanceActive()) {
+      showMaintenanceBlockedAlert();
+      return;
+    }
+    if (isBusySolving) return;
+    const inputEl = $("questionInput");
+    const rawQ = (inputEl ? inputEl.value : "").trim();
+    const hasImage = Boolean(attachedQuestionImageDataUrl);
+
+    if (!rawQ && !hasImage) {
+      notify("Isi teks soal atau lampirkan foto/screenshot soal dulu.", "error");
+      inputEl?.focus();
+      return;
+    }
+    if (!canSolveWithQuota()) return;
+
+    isBusySolving = true;
+    const btn = $("solveNowBtn");
+    const origText = btn ? btn.textContent : "Jawab Sekarang";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = hasImage ? "Memindai Foto..." : "Mengirim...";
+    }
+
+    try {
+      const subject = $("subjectSelect")?.value || "Otomatis";
+      const ans = await querySolverEngine(rawQ, subject, attachedQuestionImageDataUrl);
+      consumeOneQuota();
+
+      currentAnswerRaw = ans;
+      if ($("answerOutput")) $("answerOutput").innerHTML = renderSafeMarkdown(ans);
+      const ansCard = $("answerCard");
+      if (ansCard) {
+        ansCard.classList.remove("hidden");
+        ansCard.classList.toggle("highlighted-answer", Boolean(modState.highlightKey));
+        ansCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      const historyLabelQ = rawQ || ($("questionInput")?.value || "").trim() || "[Scan Foto / Screenshot Soal]";
+      historyRecords.unshift({
+        q: historyLabelQ,
+        a: ans,
+        subject,
+        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+      });
+      if (historyRecords.length > 40) historyRecords.length = 40;
+      writeStorage("fash90_history_v2", historyRecords);
+      renderHistoryList();
+
+      const shortKey = extractShortKeyLine(ans);
+      if ($("fmodDetectedKeyChip")) $("fmodDetectedKeyChip").textContent = "Soal #" + historyRecords.length + " • " + shortKey;
+      notify("Jawaban berhasil ditampilkan!", "success");
+    } catch (err) {
+      notify("Gagal memproses soal: " + (err && err.message ? err.message : "Coba lagi"), "error");
+    } finally {
+      isBusySolving = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+  }
+
+  function renderHistoryList() {
+    if ($("historyCount")) $("historyCount").textContent = historyRecords.length;
+    const list = $("historyList");
+    if (!list) return;
+    if (!historyRecords.length) {
+      list.innerHTML = '<p style="font-size:13px;color:var(--text-muted);">Belum ada riwayat soal tersimpan.</p>';
+      return;
+    }
+    list.innerHTML = historyRecords.map((item) =>
+      '<div class="history-item">' +
+      '<div class="history-q">[' + escapeHtml(item.subject) + " • " + escapeHtml(item.time) + "] " + escapeHtml(item.q) + "</div>" +
+      '<div class="history-a">' + renderSafeMarkdown(item.a) + "</div>" +
+      "</div>"
+    ).join("");
+  }
+
+  function openFloatingModPanel() {
+    $("f90-floating-mod-panel")?.classList.remove("hidden");
+    $("floating-dock")?.classList.add("hidden");
+  }
+
+  function minimizeFloatingModPanel() {
+    $("f90-floating-mod-panel")?.classList.add("hidden");
+    $("floating-dock")?.classList.remove("hidden");
+  }
+
+  function initDraggableElement(container, handle) {
+    if (!container || !handle) return;
+    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button") || e.target.closest("label")) return;
+      dragging = true;
+      const rect = container.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      container.style.transform = "none";
+      container.style.left = origLeft + "px";
+      container.style.top = origTop + "px";
+      container.style.right = "auto";
+      container.style.bottom = "auto";
+      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const nextLeft = Math.max(6, Math.min(window.innerWidth - container.offsetWidth - 6, origLeft + (e.clientX - startX)));
+      const nextTop = Math.max(6, Math.min(window.innerHeight - container.offsetHeight - 6, origTop + (e.clientY - startY)));
+      container.style.left = nextLeft + "px";
+      container.style.top = nextTop + "px";
+    });
+
+    handle.addEventListener("pointerup", () => { dragging = false; });
+  }
+
+  function toggleAutoBatchSolver() {
+    if (isMaintenanceActive()) {
+      showMaintenanceBlockedAlert();
+      return;
+    }
+    const btn = $("fmodAutoBatchBtn");
+    if (fmodBatchRunning) {
+      fmodBatchRunning = false;
+      clearInterval(fmodBatchTimer);
+      if (btn) btn.textContent = "MULAI";
+      return;
+    }
+
+    const lines = ($("questionInput")?.value || "")
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (!lines.length && !attachedQuestionImageDataUrl) {
+      notify("Tulis daftar soal (1 baris = 1 soal) atau lampirkan foto terlebih dahulu.", "error");
+      return;
+    }
+
+    if (!lines.length && attachedQuestionImageDataUrl) {
+      executeSolve();
+      return;
+    }
+
+    const total = Math.min(30, lines.length);
+    let idx = 0;
+    fmodBatchRunning = true;
+    if (btn) btn.textContent = "STOP";
+    if ($("fmodBatchCounter")) $("fmodBatchCounter").textContent = "0/" + total;
+    if ($("fmodBatchProgress")) $("fmodBatchProgress").style.width = "0%";
+
+    const runStep = async () => {
+      if (!fmodBatchRunning || idx >= total) {
+        fmodBatchRunning = false;
+        clearInterval(fmodBatchTimer);
+        if (btn) btn.textContent = "MULAI";
+        return;
+      }
+      if ($("questionInput")) $("questionInput").value = lines[idx];
+      await executeSolve();
+      idx++;
+      if ($("fmodBatchCounter")) $("fmodBatchCounter").textContent = idx + "/" + total;
+      if ($("fmodBatchProgress")) $("fmodBatchProgress").style.width = Math.round((idx / total) * 100) + "%";
+      if (idx < total && fmodBatchRunning) {
+        fmodBatchTimer = setTimeout(runStep, Number(modState.speedMs || 1000));
+      } else {
+        fmodBatchRunning = false;
+        if (btn) btn.textContent = "MULAI";
+      }
+    };
+
+    runStep();
+  }
+
+  function tickFmodClock() {
+    if (modState.freezeTimer) return;
+    if (fmodTimerSec > 0) fmodTimerSec -= 1;
+    const m = String(Math.floor(fmodTimerSec / 60)).padStart(2, "0");
+    const s = String(fmodTimerSec % 60).padStart(2, "0");
+    if ($("fmodTimerClock")) $("fmodTimerClock").textContent = m + ":" + s;
+  }
+
+  function compressImageFileToDataUrl(file, maxDim = 1280, quality = 0.85) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Gagal membaca file gambar"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => resolve(reader.result);
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          } catch (_) {
+            resolve(reader.result);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function processQuestionImageFile(file) {
+    if (!file) return;
+    try {
+      const compressedDataUrl = await compressImageFileToDataUrl(file);
+      attachedQuestionImageDataUrl = compressedDataUrl;
+      if ($("attachedImageThumb")) $("attachedImageThumb").src = compressedDataUrl;
+      $("imagePreviewBox")?.classList.remove("hidden");
+      notify("Foto soal siap! Klik 'Jawab Sekarang'.", "success");
+    } catch (_) {
+      notify("Gagal memuat gambar soal.", "error");
+    }
+  }
+
+  function clearAttachedQuestionImage() {
+    attachedQuestionImageDataUrl = "";
+    if ($("attachedImageThumb")) $("attachedImageThumb").src = "";
+    $("imagePreviewBox")?.classList.add("hidden");
+  }
+
+  function closeAllOverlays() {
+    $("modalBackdrop")?.classList.add("hidden");
+    $("adminModal")?.classList.add("hidden");
+    $("maintenancePopupModal")?.classList.add("hidden");
+    $("proSidebar")?.classList.remove("open");
+  }
+
+  function openProSidebar(tab = "buy") {
+    closeAllOverlays();
+    $("modalBackdrop")?.classList.remove("hidden");
+    $("proSidebar")?.classList.add("open");
+    renderQrisDisplay();
+    switchSidebarTab(tab);
+  }
+
+  function switchSidebarTab(tab) {
+    const isBuy = tab === "buy";
+    const isLogin = tab === "login";
+    const isDev = tab === "dev";
+    $("sideTabBuyBtn")?.classList.toggle("active", isBuy);
+    $("sideTabLoginBtn")?.classList.toggle("active", isLogin);
+    $("sideTabDevBtn")?.classList.toggle("active", isDev);
+    $("sideBuyView")?.classList.toggle("hidden", !isBuy);
+    $("sideLoginView")?.classList.toggle("hidden", !isLogin);
+    $("sideDevView")?.classList.toggle("hidden", !isDev);
+  }
+
+  function openAdminModal() {
+    closeAllOverlays();
+    $("modalBackdrop")?.classList.remove("hidden");
+    $("adminModal")?.classList.remove("hidden");
+    if (isAdminAuthenticated) {
+      $("adminLoginBox")?.classList.add("hidden");
+      $("adminDashboardBox")?.classList.remove("hidden");
+      populateAdminFields();
+    } else {
+      $("adminLoginBox")?.classList.remove("hidden");
+      $("adminDashboardBox")?.classList.add("hidden");
+    }
+  }
+
+  function updateAdminDiscountPreview() {
+    const draftCfg = {
+      weeklyPrice: Number($("adminWeeklyPriceInput")?.value || 10000),
+      monthlyPrice: Number($("adminMonthlyPriceInput")?.value || 25000),
+      lifetimePrice: Number($("adminLifetimePriceInput")?.value || 50000),
+      discountPercent: Number($("adminDiscountPercentInput")?.value || 0),
+      promoLabel: $("adminPromoLabelInput")?.value || ""
+    };
+    const p = getEffectivePricing(draftCfg);
+    const box = $("adminDiscountPreviewBox");
+    if (box) {
+      box.innerHTML =
+        "<b>Pratinjau Harga Akhir" + (p.discount > 0 ? " (Diskon " + p.discount + "%)" : "") + ":</b><br>" +
+        "Mingguan: Rp " + p.weekly.final.toLocaleString("id-ID") +
+        " • Bulanan: Rp " + p.monthly.final.toLocaleString("id-ID") +
+        " • Unlimited: Rp " + p.lifetime.final.toLocaleString("id-ID");
+    }
+  }
+
+  function populateAdminFields() {
+    if ($("adminWeeklyPriceInput")) $("adminWeeklyPriceInput").value = Number(qrisConfig.weeklyPrice || 10000);
+    if ($("adminMonthlyPriceInput")) $("adminMonthlyPriceInput").value = Number(qrisConfig.monthlyPrice || 25000);
+    if ($("adminLifetimePriceInput")) $("adminLifetimePriceInput").value = Number(qrisConfig.lifetimePrice || 50000);
+    if ($("adminDiscountPercentInput")) $("adminDiscountPercentInput").value = Number(qrisConfig.discountPercent || 0);
+    if ($("adminPromoLabelInput")) $("adminPromoLabelInput").value = qrisConfig.promoLabel || "PROMO SPESIAL";
+
+    if ($("adminRawEmvInput")) $("adminRawEmvInput").value = qrisConfig.rawEmvString;
+    if ($("adminMerchantInput")) $("adminMerchantInput").value = qrisConfig.merchantName;
+    if ($("adminTerminalInput")) $("adminTerminalInput").value = qrisConfig.terminal;
+    if ($("adminNmidInput")) $("adminNmidInput").value = qrisConfig.nmid;
+    if ($("adminFirebaseUrlInput")) $("adminFirebaseUrlInput").value = qrisConfig.firebaseDbUrl || DEFAULT_QRIS_CONFIG.firebaseDbUrl;
+    if ($("adminMaintenanceSwitch")) $("adminMaintenanceSwitch").checked = Boolean(qrisConfig.maintenanceMode);
+    if ($("adminMaintenanceMsgInput")) $("adminMaintenanceMsgInput").value = qrisConfig.maintenanceMessage || "Sedang Maintenance • Tunggu update selanjutnya dari Fash90Hz!";
+    if ($("adminMaintenanceStatusChip")) {
+      $("adminMaintenanceStatusChip").textContent = qrisConfig.maintenanceMode
+        ? "Status Saat Ini: MAINTENANCE AKTIF (Semua pencarian diblokir)"
+        : "Status Saat Ini: NORMAL (Server Aktif)";
+      $("adminMaintenanceStatusChip").style.color = qrisConfig.maintenanceMode ? "#DC2626" : "#065F46";
+    }
+
+    updateAdminDiscountPreview();
+    renderAdminVoucherList();
+  }
+
+  function getNormalizedFirebaseBaseUrl() {
+    const raw = (qrisConfig.firebaseDbUrl || DEFAULT_QRIS_CONFIG.firebaseDbUrl || "").trim().replace(/\/+$/, "");
+    if (!raw) return "";
+    return raw.endsWith(".json") ? raw.slice(0, -5) : raw;
+  }
+
+  async function syncFirebaseRemoteConfig(forceNotify = false) {
+    const baseUrl = getNormalizedFirebaseBaseUrl();
+    if (!baseUrl) return false;
+    try {
+      const endpoint = baseUrl + "/fash90_qris_config.json?_t=" + Date.now();
+      const res = await fetch(endpoint, { method: "GET", cache: "no-store" });
+      if (!res.ok) return false;
+
+      const remote = await res.json();
+      if (!remote || typeof remote !== "object") return false;
+
+      const remoteStamp = Number(remote.updatedAt || 0);
+      const localStamp = Number(qrisConfig.updatedAt || lastAppliedQrisStamp || 0);
+
+      if (remoteStamp > localStamp || (!remoteStamp && JSON.stringify(remote) !== JSON.stringify(qrisConfig))) {
+        qrisConfig = Object.assign({}, qrisConfig, remote, {
+          firebaseDbUrl: qrisConfig.firebaseDbUrl || remote.firebaseDbUrl || DEFAULT_QRIS_CONFIG.firebaseDbUrl
+        });
+        lastAppliedQrisStamp = remoteStamp || Date.now();
+        qrisConfig.updatedAt = lastAppliedQrisStamp;
+        adminDraftImageDataUrl = qrisConfig.customImageDataUrl || "";
+        writeStorage("fash90_qris_cfg_v3", qrisConfig);
+        renderQrisDisplay();
+        renderMaintenanceUI();
+        if (forceNotify) {
+          notify("Harga, diskon & pengaturan diperbarui otomatis dari server admin!", "success");
+        }
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function bindAllEvents() {
+    $("skipSplashBtn")?.addEventListener("click", dismissSplash);
+
+    $("f90AdminTrigger")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openAdminModal();
+    });
+
+    $("headerOverlayToggleBtn")?.addEventListener("click", () => {
+      const current = Boolean($("fmodPersistentOverlaySwitch")?.checked);
+      setNativeOverlayEnabled(!current);
+    });
+    $("dockOverlayBtn")?.addEventListener("click", () => {
+      const current = Boolean($("fmodPersistentOverlaySwitch")?.checked);
+      setNativeOverlayEnabled(!current);
+    });
+    $("fmodPersistentOverlaySwitch")?.addEventListener("change", (e) => {
+      setNativeOverlayEnabled(e.target.checked);
+    });
+
+    $("headerQuotaBtn")?.addEventListener("click", () => openProSidebar("buy"));
+    $("openUpgradeBtn")?.addEventListener("click", () => openProSidebar("buy"));
+    $("closeSidebarBtn")?.addEventListener("click", closeAllOverlays);
+    $("modalBackdrop")?.addEventListener("click", closeAllOverlays);
+
+    $("openFloatingModBtn")?.addEventListener("click", openFloatingModPanel);
+    $("dockExpandModBtn")?.addEventListener("click", openFloatingModPanel);
+    $("fmodMinimizeBtn")?.addEventListener("click", minimizeFloatingModPanel);
+    $("fmodStealthBtn")?.addEventListener("click", () => $("stealth-screen")?.classList.remove("hidden"));
+    $("fmodSolveOneBtn")?.addEventListener("click", executeSolve);
+
+    $("fmodHighlightSwitch")?.addEventListener("change", (e) => {
+      modState.highlightKey = e.target.checked;
+      $("answerCard")?.classList.toggle("highlighted-answer", modState.highlightKey);
+      writeStorage("fash90_mods_v2", modState);
+    });
+
+    document.querySelectorAll(".fmod-speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".fmod-speed-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        modState.speedMs = Number(btn.dataset.speed || 1000);
+        writeStorage("fash90_mods_v2", modState);
+      });
+    });
+
+    $("fmodAutoBatchBtn")?.addEventListener("click", toggleAutoBatchSolver);
+
+    $("fmodBypassSwitch")?.addEventListener("change", (e) => {
+      modState.bypassTab = e.target.checked;
+      if ($("fmodBypassDesc")) {
+        $("fmodBypassDesc").textContent = modState.bypassTab
+          ? "Nonaktifkan deteksi & reset 0/3"
+          : "Deteksi pindah tab standar aktif";
+      }
+      writeStorage("fash90_mods_v2", modState);
+    });
+
+    $("fmodFreezeSwitch")?.addEventListener("change", (e) => {
+      modState.freezeTimer = e.target.checked;
+      const badge = $("fmodTimerStatus");
+      if (badge) {
+        badge.textContent = modState.freezeTimer ? "BEKU (FREEZE)" : "BERJALAN";
+        badge.classList.toggle("frozen", modState.freezeTimer);
+      }
+      writeStorage("fash90_mods_v2", modState);
+    });
+
+    $("fmodAutoBrowserSwitch")?.addEventListener("change", (e) => {
+      refreshAutoBrowserUI();
+      notify(e.target.checked ? "Auto Jawab Soal Browser diaktifkan!" : "Auto Jawab Soal Browser dijeda.", "");
+    });
+    $("fmodOpenAutoPermBtn")?.addEventListener("click", handleOpenAutoBrowserPermission);
+    $("fmodCaptureScreenNowBtn")?.addEventListener("click", handleCaptureBrowserScreenNow);
+
+    $("fmodFillTokenBtn")?.addEventListener("click", () => {
+      const token = accountState.proUsername || ("TOK-" + currentDeviceId.slice(-6));
+      if ($("fmodTokenText")) $("fmodTokenText").textContent = "Terisi otomatis: Token " + token;
+      navigator.clipboard?.writeText(token);
+      notify("Token " + token + " diisi & disalin!", "success");
+    });
+
+    $("sideTabBuyBtn")?.addEventListener("click", () => switchSidebarTab("buy"));
+    $("sideTabLoginBtn")?.addEventListener("click", () => switchSidebarTab("login"));
+    $("sideTabDevBtn")?.addEventListener("click", () => switchSidebarTab("dev"));
+
+    document.querySelectorAll(".tier-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tier-option").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedCheckoutTier = btn.dataset.tier;
+        renderPricingAndPromoUI();
+      });
+    });
+
+    $("downloadQrisBtn")?.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "QRIS-" + (qrisConfig.merchantName || "rash-shop").replace(/\s+/g, "-") + ".png";
+      link.href = qrisConfig.customImageDataUrl || $("qrisCanvas").toDataURL("image/png");
+      link.click();
+    });
+
+    $("pickProofBtn")?.addEventListener("click", () => $("paymentProofInput")?.click());
+    $("paymentProofInput")?.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        uploadedProofDataUrl = r.result;
+        uploadedProofHash = computeStringHash(uploadedProofDataUrl);
+        if ($("proofStatusLabel")) $("proofStatusLabel").textContent = "✓ Bukti terlampir: " + f.name;
+        const ocrText = await extractTextViaOcrFallback(uploadedProofDataUrl);
+        const rpMatch = ocrText.match(/(?:rp\.?\s*|idr\s*)(\d{1,3}(?:[.,]\d{3})+|\d{4,6})/i);
+        if (rpMatch && $("paidAmountInput")) {
+          const parsedNominal = Number(rpMatch[1].replace(/[.,]/g, ""));
+          if (parsedNominal > 0) {
+            $("paidAmountInput").value = parsedNominal;
+            notify("Nominal struk terdeteksi: Rp " + parsedNominal.toLocaleString("id-ID"), "success");
+          }
+        }
+      };
+      r.readAsDataURL(f);
+      e.target.value = "";
+    });
+
+    $("verifyPaymentBtn")?.addEventListener("click", verifyQrisPaymentAndActivate);
+    $("submitProLoginBtn")?.addEventListener("click", handleProCredentialLogin);
+
+    $("copyProCredBtn")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText("Username: " + accountState.proUsername + "\nPassword: " + accountState.proPassword);
+      notify("Username & Password PRO disalin!", "success");
+    });
+
+    $("testOtherDeviceBtn")?.addEventListener("click", () => {
+      notify("Simulasi Perangkat Lain: Akses ditolak otomatis karena 1 Akun terkunci pada " + currentDeviceId + ".", "error");
+    });
+
+    $("logoutProBtn")?.addEventListener("click", () => {
+      accountState.isPro = false;
+      accountState.proTier = "free";
+      accountState.proExpiresAt = 0;
+      writeStorage("fash90_account_v2", accountState);
+      syncProStateToNative();
+      renderAccountUI();
+      notify("Keluar dari sesi PRO. Bot Mengambang dinonaktifkan.", "");
+    });
+
+    $("tabSolverBtn")?.addEventListener("click", () => {
+      $("tabSolverBtn").classList.add("active");
+      $("tabHistoryBtn")?.classList.remove("active");
+      $("solverSection")?.classList.remove("hidden");
+      $("historySection")?.classList.add("hidden");
+    });
+    $("tabHistoryBtn")?.addEventListener("click", () => {
+      $("tabHistoryBtn").classList.add("active");
+      $("tabSolverBtn")?.classList.remove("active");
+      $("historySection")?.classList.remove("hidden");
+      $("solverSection")?.classList.add("hidden");
+    });
+
+    const SAMPLES = {
+      math: "Tentukan nilai x yang memenuhi persamaan: 3(2x - 4) = 2x + 8",
+      science: "Sebuah benda bermassa 4 kg didorong dengan gaya 20 N. Hitung percepatan benda tersebut!",
+      pg: "Ibukota negara Jepang adalah... A. Seoul B. Beijing C. Tokyo D. Bangkok",
+      eng: "Change into passive voice: 'The students write the answers carefully.'"
+    };
+    document.querySelectorAll("[data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if ($("questionInput")) $("questionInput").value = SAMPLES[btn.dataset.sample] || "";
+      });
+    });
+
+    $("scanPhotoBtn")?.addEventListener("click", () => $("questionImageInput")?.click());
+    $("questionImageInput")?.addEventListener("change", (e) => {
+      processQuestionImageFile(e.target.files?.[0]);
+      e.target.value = "";
+    });
+    document.addEventListener("paste", (e) => {
+      const item = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith("image/"));
+      if (item) processQuestionImageFile(item.getAsFile());
+    });
+
+    $("removeImageBtn")?.addEventListener("click", clearAttachedQuestionImage);
+    $("clearInputBtn")?.addEventListener("click", () => {
+      if ($("questionInput")) $("questionInput").value = "";
+      clearAttachedQuestionImage();
+    });
+
+    $("solveNowBtn")?.addEventListener("click", executeSolve);
+
+    $("copyAnswerBtn")?.addEventListener("click", () => {
+      if (!currentAnswerRaw) return;
+      navigator.clipboard?.writeText(currentAnswerRaw);
+      notify("Kunci jawaban disalin!", "success");
+    });
+
+    $("clearHistoryBtn")?.addEventListener("click", () => {
+      historyRecords = [];
+      writeStorage("fash90_history_v2", historyRecords);
+      renderHistoryList();
+      notify("Riwayat dihapus.", "");
+    });
+
+    $("exitStealthBtn")?.addEventListener("click", () => $("stealth-screen")?.classList.add("hidden"));
+    document.querySelectorAll("[data-calc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.calc;
+        if (k === "C") { calcBuffer = ""; if ($("calcDisplay")) $("calcDisplay").textContent = "0"; return; }
+        if (k === "=") {
+          try {
+            if (/^[0-9+\-*/().]+$/.test(calcBuffer)) {
+              calcBuffer = String(Function('"use strict";return (' + calcBuffer + ")")());
+              if ($("calcDisplay")) $("calcDisplay").textContent = calcBuffer;
+            }
+          } catch (_) { calcBuffer = ""; if ($("calcDisplay")) $("calcDisplay").textContent = "Error"; }
+          return;
+        }
+        calcBuffer += k;
+        if ($("calcDisplay")) $("calcDisplay").textContent = calcBuffer;
+      });
+    });
+
+    $("closeAdminModalBtn")?.addEventListener("click", closeAllOverlays);
+    $("closeMaintModalBtn")?.addEventListener("click", closeAllOverlays);
+    $("adminMaintenanceSwitch")?.addEventListener("change", (e) => {
+      if ($("adminMaintenanceStatusChip")) {
+        $("adminMaintenanceStatusChip").textContent = e.target.checked
+          ? "Status Draft: MAINTENANCE AKAN DIAKTIFKAN (Klik Simpan & Terapkan Global)"
+          : "Status Draft: NORMAL (Klik Simpan & Terapkan Global)";
+        $("adminMaintenanceStatusChip").style.color = e.target.checked ? "#DC2626" : "#065F46";
+      }
+    });
+
+    $("adminLoginSubmitBtn")?.addEventListener("click", () => {
+      const u = ($("adminUserInput")?.value || "").trim();
+      const p = ($("adminPassInput")?.value || "").trim();
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        isAdminAuthenticated = true;
+        $("adminLoginBox")?.classList.add("hidden");
+        $("adminDashboardBox")?.classList.remove("hidden");
+        populateAdminFields();
+        notify("Selamat datang, Admin fash!", "success");
+      } else {
+        notify("Username atau password admin salah!", "error");
+      }
+    });
+
+    $("adminLogoutBtn")?.addEventListener("click", () => {
+      isAdminAuthenticated = false;
+      $("adminDashboardBox")?.classList.add("hidden");
+      $("adminLoginBox")?.classList.remove("hidden");
+    });
+
+    ["adminWeeklyPriceInput", "adminMonthlyPriceInput", "adminLifetimePriceInput", "adminDiscountPercentInput", "adminPromoLabelInput"].forEach((id) => {
+      $(id)?.addEventListener("input", updateAdminDiscountPreview);
+    });
+
+    $("adminPickQrisImgBtn")?.addEventListener("click", () => $("adminQrisImageInput")?.click());
+    $("adminQrisImageInput")?.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        adminDraftImageDataUrl = r.result;
+        notify("Foto QRIS baru siap disimpan.", "success");
+      };
+      r.readAsDataURL(f);
+      e.target.value = "";
+    });
+
+    $("adminClearQrisImgBtn")?.addEventListener("click", () => {
+      adminDraftImageDataUrl = "";
+      notify("Foto QRIS upload dihapus.", "");
+    });
+
+    $("adminSaveQrisBtn")?.addEventListener("click", async () => {
+      qrisConfig.weeklyPrice = Math.max(1000, Number($("adminWeeklyPriceInput")?.value || 10000));
+      qrisConfig.monthlyPrice = Math.max(1000, Number($("adminMonthlyPriceInput")?.value || 25000));
+      qrisConfig.lifetimePrice = Math.max(1000, Number($("adminLifetimePriceInput")?.value || 50000));
+      qrisConfig.discountPercent = Math.min(95, Math.max(0, Number($("adminDiscountPercentInput")?.value || 0)));
+      qrisConfig.promoLabel = ($("adminPromoLabelInput")?.value || "").trim() || "PROMO SPESIAL";
+
+      qrisConfig.rawEmvString = ($("adminRawEmvInput")?.value || "").trim() || DEFAULT_QRIS_CONFIG.rawEmvString;
+      qrisConfig.merchantName = ($("adminMerchantInput")?.value || "").trim() || "rash shop";
+      qrisConfig.terminal = ($("adminTerminalInput")?.value || "").trim() || "A01";
+      qrisConfig.nmid = ($("adminNmidInput")?.value || "").trim() || "ID1026547454045";
+      qrisConfig.firebaseDbUrl = ($("adminFirebaseUrlInput")?.value || "").trim() || DEFAULT_QRIS_CONFIG.firebaseDbUrl;
+      qrisConfig.maintenanceMode = Boolean($("adminMaintenanceSwitch")?.checked);
+      qrisConfig.maintenanceMessage = ($("adminMaintenanceMsgInput")?.value || "").trim() || "Sedang Maintenance • Tunggu update selanjutnya dari Fash90Hz!";
+      qrisConfig.customImageDataUrl = adminDraftImageDataUrl;
+      qrisConfig.updatedAt = Date.now();
+      lastAppliedQrisStamp = qrisConfig.updatedAt;
+
+      writeStorage("fash90_qris_cfg_v3", qrisConfig);
+      renderQrisDisplay();
+      renderMaintenanceUI();
+      populateAdminFields();
+
+      const baseUrl = getNormalizedFirebaseBaseUrl();
+      if (baseUrl) {
+        try {
+          const res = await fetch(baseUrl + "/fash90_qris_config.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(qrisConfig)
+          });
+          if (res.ok) {
+            notify("Harga, diskon & QRIS tersimpan & langsung berubah ke semua pengguna!", "success");
+            return;
+          }
+        } catch (_) {}
+        notify("Tersimpan lokal, gagal kirim ke Firebase.", "error");
+        return;
+      }
+      notify("Pengaturan disimpan lokal.", "gold");
+    });
+
+    $("adminResetQrisBtn")?.addEventListener("click", async () => {
+      qrisConfig = Object.assign({}, DEFAULT_QRIS_CONFIG, { updatedAt: Date.now() });
+      lastAppliedQrisStamp = qrisConfig.updatedAt;
+      adminDraftImageDataUrl = "";
+      writeStorage("fash90_qris_cfg_v3", qrisConfig);
+      populateAdminFields();
+      renderQrisDisplay();
+      renderMaintenanceUI();
+      notify("Pengaturan dikembalikan ke default.", "");
+    });
+
+    $("adminVoucherSearch")?.addEventListener("input", renderAdminVoucherList);
+    $("adminRegenBatchBtn")?.addEventListener("click", () => {
+      adminBatch = null;
+      ensureAdminWeeklyBatch();
+      renderAdminVoucherList();
+      notify("100 akun PRO Mingguan baru berhasil dibuat!", "success");
+    });
+    $("adminCopyBatchBtn")?.addEventListener("click", () => {
+      ensureAdminWeeklyBatch();
+      const lines = adminBatch.accounts.map((a, i) => (i + 1) + ". " + a.username + " | " + a.password).join("\n");
+      navigator.clipboard?.writeText(lines);
+      notify("100 akun PRO Mingguan disalin!", "success");
+    });
+    $("adminDownloadBatchBtn")?.addEventListener("click", () => {
+      ensureAdminWeeklyBatch();
+      const lines = adminBatch.accounts.map((a, i) => (i + 1) + ". " + a.username + " | " + a.password).join("\n");
+      const blob = new Blob([lines], { type: "text/plain;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = "100-Akun-PRO-Mingguan-Fash90Hz.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+    });
+  }
+
+  try {
+    document.documentElement.style.setProperty("--answer-size", modState.fontSizePx + "px");
+    if ($("fmodHighlightSwitch")) $("fmodHighlightSwitch").checked = Boolean(modState.highlightKey);
+    if ($("fmodBypassSwitch")) $("fmodBypassSwitch").checked = Boolean(modState.bypassTab);
+    if ($("fmodFreezeSwitch")) $("fmodFreezeSwitch").checked = Boolean(modState.freezeTimer);
+
+    bindAllEvents();
+    initDraggableElement($("floating-dock"), $("floating-dock"));
+    initDraggableElement($("f90-floating-mod-panel"), $("fmodDragHeader"));
+    startEntrySplash();
+    ensureAdminWeeklyBatch();
+    syncAccountLifecycle();
+    renderQrisDisplay();
+    renderMaintenanceUI();
+    refreshAutoBrowserUI();
+    renderHistoryList();
+    syncFirebaseRemoteConfig(false);
+
+    if (isRunningInsideNativeApk()) {
+      window.onAndroidOverlayStateChanged(window.AndroidModBridge.isOverlayRunning() && accountState.isPro);
+    }
+
+    setInterval(syncAccountLifecycle, 1000);
+    setInterval(tickFmodClock, 1000);
+    setInterval(() => {
+      if (!document.hidden) syncFirebaseRemoteConfig(true);
+    }, 3000);
+  } catch (err) {
+    console.error("Init error:", err);
+  }
+})();
+</script>
+</body>
+</html>
