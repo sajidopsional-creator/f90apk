@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'id.fash90hz.answerkey'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "id.fash90hz.answerkey"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "3.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+}
