@@ -1705,11 +1705,29 @@
     }
 
     // Verify PRO Session, Auto-Expiration & Instant Admin Revocation
+    function syncNativeProState(isActive) {
+      if (window.AndroidModBridge && typeof window.AndroidModBridge.setProActive === "function") {
+        try {
+          window.AndroidModBridge.setProActive(Boolean(isActive));
+        } catch (e) {}
+      }
+    }
+
+    window.onAndroidOverlayStateChanged = function(active) {
+      const btn = document.getElementById("btn-toggle-float");
+      if (btn) btn.classList.toggle("active", Boolean(active));
+      const pill = document.getElementById("f90-floating-pill");
+      const win = document.getElementById("f90-floating-window");
+      if (pill) pill.classList.remove("visible");
+      if (win) win.classList.remove("visible");
+    };
+
     function verifyProSessionAndRevocation() {
       const saved = JSON.parse(localStorage.getItem("f90_active_pro") || "null");
       if (!saved) {
         appState.isPro = false;
         appState.isBanned = false;
+        syncNativeProState(false);
         document.getElementById("logged-in-pro-panel").style.display = "none";
         document.getElementById("login-pro-form").style.display = "block";
         updateQuotaUI();
@@ -1722,6 +1740,7 @@
       if (latestRecord.status === "DINONAKTIFKAN") {
         appState.isPro = false;
         appState.isBanned = true;
+        syncNativeProState(false);
         document.getElementById("logged-in-pro-panel").style.display = "none";
         document.getElementById("login-pro-form").style.display = "block";
         updateQuotaUI();
@@ -1743,6 +1762,10 @@
       appState.isPro = true;
       appState.isBanned = false;
       appState.currentProUser = latestRecord;
+      syncNativeProState(true);
+      if (window.AndroidModBridge && typeof window.AndroidModBridge.isOverlayRunning === "function") {
+        window.onAndroidOverlayStateChanged(window.AndroidModBridge.isOverlayRunning());
+      }
 
       const meta = getPackageMeta(latestRecord.tier || "unlimited");
       document.getElementById("logged-in-pro-panel").style.display = "block";
@@ -1832,6 +1855,10 @@
       appState.currentProUser = null;
       appState.isPro = false;
       appState.isBanned = false;
+      syncNativeProState(false);
+      if (window.AndroidModBridge && typeof window.AndroidModBridge.stopOverlay === "function") {
+        try { window.AndroidModBridge.stopOverlay(); } catch (e) {}
+      }
       document.getElementById("f90-floating-pill").classList.remove("visible");
       document.getElementById("f90-floating-window").classList.remove("visible");
       verifyProSessionAndRevocation();
@@ -2193,14 +2220,28 @@
 
     function toggleFloatingOverlay() {
       if (!requireProFeature()) return;
+
+      // Jika berjalan di dalam APK F90 Android Native, panggil AndroidModBridge
+      if (window.AndroidModBridge && typeof window.AndroidModBridge.startOverlay === "function") {
+        syncNativeProState(true);
+        const isRunning = (typeof window.AndroidModBridge.isOverlayRunning === "function")
+          ? window.AndroidModBridge.isOverlayRunning()
+          : document.getElementById("btn-toggle-float").classList.contains("active");
+
+        if (!isRunning) {
+          window.AndroidModBridge.startOverlay();
+        } else {
+          window.AndroidModBridge.stopOverlay();
+        }
+        return;
+      }
+
+      // Fallback jika dibuka lewat browser biasa
       const pill = document.getElementById("f90-floating-pill");
       const btn = document.getElementById("btn-toggle-float");
       const active = pill.classList.toggle("visible");
       btn.classList.toggle("active", active);
       if (!active) document.getElementById("f90-floating-window").classList.remove("visible");
-      if (window.AndroidBridge && typeof window.AndroidBridge.toggleOverlay === "function") {
-        window.AndroidBridge.toggleOverlay(active);
-      }
       showToast(active ? "🪟 F90 Floating Overlay AKTIF" : "Floating Overlay dimatikan");
     }
 
