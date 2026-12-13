@@ -113,7 +113,11 @@ public class FloatingModService extends Service {
                 .setOngoing(true)
                 .build();
 
-        startForeground(101, notification);
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(101, notification, 1 << 30);
+        } else {
+            startForeground(101, notification);
+        }
     }
 
     private GradientDrawable roundBg(int fillColor, int radiusDp, int strokeColor, int strokeDp) {
