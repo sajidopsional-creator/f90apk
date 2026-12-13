@@ -39,7 +39,6 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -554,7 +553,6 @@ public class FloatingModService extends Service {
         return sb.toString().trim();
     }
 
-    // JALUR 1: WebView HuggingFace Gradio / OpenAI-Compatible Free Spaces
     private String queryWebViewAi(final String prompt, List<String> errors) {
         final AtomicReference<String> resultRef = new AtomicReference<>("");
         final AtomicReference<String> errRef = new AtomicReference<>("");
@@ -655,11 +653,9 @@ public class FloatingModService extends Service {
         return "";
     }
 
-    // JALUR 2: Bank Pengetahuan & Rumus Mata Pelajaran Lokal (100% Jalan Tanpa Internet/Server Luar!)
     private String solveLocalSubjectKnowledge(String question) {
         String q = question.toLowerCase(Locale.ROOT);
 
-        // 1. Biologi: Louis Pasteur & Teori Generatio Spontanea / Asal-usul Kehidupan
         if (q.contains("louis pasteur") || q.contains("generatio spontanea") || q.contains("leher angsa")) {
             return "Jawaban Utama: D. botol berbentuk leher angsa\n\n"
                     + "Pembahasan:\n"
@@ -668,7 +664,6 @@ public class FloatingModService extends Service {
                     + "• Hal ini membantah teori abiogenesis (generatio spontanea) dan mendukung teori biogenesis.";
         }
 
-        // 2. Biologi: Efisiensi Ekologi / Piramida Biomassa / Konsumen Tingkat I, II, III
         if (q.contains("efisiensi ekologi") || (q.contains("biomassa") && q.contains("produsen"))) {
             try {
                 Matcher pctM = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*%").matcher(q);
@@ -703,10 +698,9 @@ public class FloatingModService extends Service {
             } catch (Exception ignored) {}
         }
 
-        // 3. Fisika: Balok ditarik gaya F sudut theta di permukaan mendatar (Gaya Normal N)
         if (q.contains("balok") && (q.contains("gaya normal") || q.contains("sudut"))) {
             boolean tarikKeAtas = q.contains("ditarik") || q.contains("ke atas") || q.contains("di atas");
-            boolean tekanKeBawah = q.contains("ditekan") || q.contains("didorong") && q.contains("bawah");
+            boolean tekanKeBawah = q.contains("ditekan") || (q.contains("didorong") && q.contains("bawah"));
             if (tekanKeBawah) {
                 return "Jawaban Utama: W + F sin θ\n\n"
                         + "Pembahasan:\n"
@@ -721,7 +715,6 @@ public class FloatingModService extends Service {
             }
         }
 
-        // 4. Matematika: Persamaan linear ax + b = c
         try {
             String cleaned = question.replaceAll("(?i)(tentukan|nilai|dari|hitunglah|berapa|hasil|\\?)", "").trim();
             Pattern lin = Pattern.compile("([+-]?\\d*)\\s*x\\s*([+-]\\s*\\d+)?\\s*=\\s*([+-]?\\d+)", Pattern.CASE_INSENSITIVE);
@@ -742,7 +735,6 @@ public class FloatingModService extends Service {
         return "";
     }
 
-    // JALUR 3: Wikipedia Indonesia Summary (Referensi Materi Pelajaran)
     private String queryWikiKnowledgeFallback(String question) {
         HttpURLConnection searchConn = null;
         HttpURLConnection summaryConn = null;
@@ -807,15 +799,12 @@ public class FloatingModService extends Service {
             List<String> errors = new ArrayList<>();
             String fullPrompt = "Jawab soal berikut secara ringkas & tepat dalam Bahasa Indonesia. Awali dengan 'Jawaban Utama: <jawaban>' lalu 'Pembahasan:' singkat:\n\n" + question;
 
-            // Jalur 1: WebView Multi-Endpoint (LLM7, V36, Pollinations)
             String reply = queryWebViewAi(fullPrompt, errors);
 
-            // Jalur 2: Solver Mapel & Rumus Lokal (Biologi, Fisika, Matematika)
             if (reply.isEmpty()) {
                 reply = solveLocalSubjectKnowledge(question);
             }
 
-            // Jalur 3: Referensi Materi Wikipedia Indonesia
             if (reply.isEmpty()) {
                 reply = queryWikiKnowledgeFallback(question);
             }
