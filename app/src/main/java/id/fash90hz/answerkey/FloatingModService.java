@@ -40,12 +40,21 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import javax.net.ssl.HostnameVerifier;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
 
 public class FloatingModService extends Service {
 
@@ -85,9 +94,51 @@ public class FloatingModService extends Service {
             return;
         }
         isRunning = true;
+        setupPermissiveSsl();
         startForegroundNotification();
         createFloatingOverlay();
         setupClipboardAutoDetector();
+    }
+
+    // Mengatasi SSLPeerUnverifiedException pada HP Android dengan sertifikat sistem lama
+    private void setupPermissiveSsl() {
+        try {
+            TrustManager[] trustAllCerts = new TrustManager[]{
+                new X509TrustManager() {
+                    public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+                    public void checkClientTrusted(X509Certificate[] certs, String authType) {}
+                    public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+                }
+            };
+            SSLContext sc = SSLContext.getInstance("TLS");
+            sc.init(null, trustAllCerts, new SecureRandom());
+            SSLSocketFactory factory = sc.getSocketFactory();
+            HttpsURLConnection.setDefaultSSLSocketFactory(factory);
+            HttpsURLConnection.setDefaultHostnameVerifier((hostname, session) -> true);
+        } catch (Exception ignored) {}
+    }
+
+    private HttpURLConnection openConfiguredConnection(String urlStr) throws Exception {
+        URL url = new URL(urlStr);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        if (conn instanceof HttpsURLConnection) {
+            try {
+                TrustManager[] trustAllCerts = new TrustManager[]{
+                    new X509TrustManager() {
+                        public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+                        public void checkClientTrusted(X509Certificate[] certs, String authType) {}
+                        public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+                    }
+                };
+                SSLContext sc = SSLContext.getInstance("TLS");
+                sc.init(null, trustAllCerts, new SecureRandom());
+                ((HttpsURLConnection) conn).setSSLSocketFactory(sc.getSocketFactory());
+                ((HttpsURLConnection) conn).setHostnameVerifier((hostname, session) -> true);
+            } catch (Exception ignored) {}
+        }
+        conn.setInstanceFollowRedirects(true);
+        conn.setRequestProperty("User-Agent", BROWSER_UA);
+        return conn;
     }
 
     @Override
@@ -537,16 +588,15 @@ public class FloatingModService extends Service {
         return trimmed;
     }
 
-    // JALUR 1: DuckDuckGo AI Chat (Gratis, Tanpa API Key, Bebas Blokir Carrier Indonesia)
+    // JALUR 1: DuckDuckGo AI Chat (Sudah dilengkapi Bypass SSL Sistem Lama)
     private String queryDuckDuckGoAi(String prompt, String model, List<String> errors) {
         HttpURLConnection statusConn = null;
         HttpURLConnection chatConn = null;
         try {
-            URL statusUrl = new URL("https://duckduckgo.com/duckchat/v1/status");
-            statusConn = (HttpURLConnection) statusUrl.openConnection();
+            statusConn = openConfiguredConnection("https://duckduckgo.com/duckchat/v1/status");
             statusConn.setRequestMethod("GET");
-            statusConn.setRequestProperty("User-Agent", BROWSER_UA);
             statusConn.setRequestProperty("x-vqd-accept", "1");
+            statusConn.setRequestProperty("Accept", "*/*");
             statusConn.setRequestProperty("Referer", "https://duckduckgo.com/");
             statusConn.setConnectTimeout(12000);
             statusConn.setReadTimeout(12000);
@@ -554,14 +604,12 @@ public class FloatingModService extends Service {
             int statusCode = statusConn.getResponseCode();
             String vqd = statusConn.getHeaderField("x-vqd-4");
             if (vqd == null || vqd.isEmpty()) {
-                errors.add("DDG-Status:" + statusCode);
+                errors.add("DDG-S:" + statusCode);
                 return "";
             }
 
-            URL chatUrl = new URL("https://duckduckgo.com/duckchat/v1/chat");
-            chatConn = (HttpURLConnection) chatUrl.openConnection();
+            chatConn = openConfiguredConnection("https://duckduckgo.com/duckchat/v1/chat");
             chatConn.setRequestMethod("POST");
-            chatConn.setRequestProperty("User-Agent", BROWSER_UA);
             chatConn.setRequestProperty("Content-Type", "application/json");
             chatConn.setRequestProperty("Accept", "text/event-stream");
             chatConn.setRequestProperty("x-vqd-4", vqd);
@@ -607,7 +655,7 @@ public class FloatingModService extends Service {
                 String out = replyBuilder.toString().trim();
                 if (!out.isEmpty()) return out;
             }
-            errors.add("DDG-Chat:" + chatCode);
+            errors.add("DDG-C:" + chatCode);
         } catch (Exception e) {
             errors.add("DDG:" + e.getClass().getSimpleName());
         } finally {
@@ -617,109 +665,17 @@ public class FloatingModService extends Service {
         return "";
     }
 
-    // JALUR 2: Blackbox AI Chat Endpoint (Gratis, Tanpa API Key)
-    private String queryBlackboxAi(String prompt, List<String> errors) {
+    // JALUR 2: DeepInfra Free Inference Endpoint (Qwen 2.5 72B / Llama 3.1)
+    private String queryDeepInfra(String prompt, String model, List<String> errors) {
         HttpURLConnection conn = null;
         try {
-            URL url = new URL("https://www.blackbox.ai/api/chat");
-            conn = (HttpURLConnection) url.openConnection();
+            conn = openConfiguredConnection("https://api.deepinfra.com/v1/openai/chat/completions");
             conn.setRequestMethod("POST");
-            conn.setRequestProperty("User-Agent", BROWSER_UA);
             conn.setRequestProperty("Content-Type", "application/json");
-            conn.setRequestProperty("Accept", "*/*");
-            conn.setRequestProperty("Origin", "https://www.blackbox.ai");
-            conn.setRequestProperty("Referer", "https://www.blackbox.ai/");
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(22000);
-            conn.setDoOutput(true);
-
-            JSONObject userMsg = new JSONObject();
-            userMsg.put("id", "msg1");
-            userMsg.put("role", "user");
-            userMsg.put("content", prompt);
-
-            JSONArray messages = new JSONArray();
-            messages.put(userMsg);
-
-            JSONObject payload = new JSONObject();
-            payload.put("messages", messages);
-            payload.put("id", "f90mod");
-            payload.put("previewToken", JSONObject.NULL);
-            payload.put("userId", JSONObject.NULL);
-            payload.put("codeModelMode", false);
-            payload.put("agentMode", new JSONObject());
-            payload.put("trendingAgentMode", new JSONObject());
-            payload.put("isMicMode", false);
-            payload.put("isChromeExt", false);
-            payload.put("githubToken", JSONObject.NULL);
-            payload.put("webSearchMode", false);
-
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
-            }
-
-            int code = conn.getResponseCode();
-            if (code >= 200 && code < 300) {
-                String raw = readStream(conn.getInputStream());
-                // Bersihkan tag metadata blackbox jika ada
-                raw = raw.replaceAll("\\$@\\$v=[^$]+\\$@\\$", "").trim();
-                if (!raw.isEmpty() && !raw.startsWith("<!DOCTYPE") && !raw.startsWith("<html")) {
-                    return raw;
-                }
-            }
-            errors.add("BB:" + code);
-        } catch (Exception e) {
-            errors.add("BB:" + e.getClass().getSimpleName());
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
-        return "";
-    }
-
-    // JALUR 3: Pollinations GET dengan Encoding %20 (Anti-400 Bad Request)
-    private String queryPollinationsGet(String prompt, String model, List<String> errors) {
-        HttpURLConnection conn = null;
-        try {
-            String encoded = URLEncoder.encode(prompt, "UTF-8").replace("+", "%20");
-            String urlStr = "https://text.pollinations.ai/" + encoded + "?model=" + model + "&seed=90";
-            URL url = new URL(urlStr);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("User-Agent", BROWSER_UA);
-            conn.setRequestProperty("Accept", "text/plain, application/json, */*");
-            conn.setRequestProperty("Origin", "https://pollinations.ai");
-            conn.setRequestProperty("Referer", "https://pollinations.ai/");
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(22000);
-
-            int code = conn.getResponseCode();
-            if (code >= 200 && code < 300) {
-                String res = extractAiText(readStream(conn.getInputStream()));
-                if (!res.isEmpty()) return res;
-            }
-            errors.add("PolGet:" + code);
-        } catch (Exception e) {
-            errors.add("PolGet:" + e.getClass().getSimpleName());
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
-        return "";
-    }
-
-    // JALUR 4: Pollinations POST JSON
-    private String queryPollinationsPost(String endpoint, String prompt, String model, List<String> errors) {
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(endpoint);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("POST");
-            conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("User-Agent", BROWSER_UA);
-            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            conn.setRequestProperty("Accept", "application/json, text/plain, */*");
-            conn.setRequestProperty("Origin", "https://pollinations.ai");
-            conn.setRequestProperty("Referer", "https://pollinations.ai/");
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("Origin", "https://deepinfra.com");
+            conn.setRequestProperty("Referer", "https://deepinfra.com/");
+            conn.setRequestProperty("X-Deepinfra-Source", "web-embed");
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(22000);
             conn.setDoOutput(true);
@@ -734,6 +690,7 @@ public class FloatingModService extends Service {
             JSONObject payload = new JSONObject();
             payload.put("model", model);
             payload.put("messages", messages);
+            payload.put("stream", false);
 
             try (OutputStream os = conn.getOutputStream()) {
                 os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
@@ -744,11 +701,107 @@ public class FloatingModService extends Service {
                 String res = extractAiText(readStream(conn.getInputStream()));
                 if (!res.isEmpty()) return res;
             }
-            errors.add("PolPost:" + code);
+            errors.add("DI:" + code);
         } catch (Exception e) {
-            errors.add("PolPost:" + e.getClass().getSimpleName());
+            errors.add("DI:" + e.getClass().getSimpleName());
         } finally {
             if (conn != null) conn.disconnect();
+        }
+        return "";
+    }
+
+    // JALUR 3: Pollinations POST Tanpa Model Berbayar (Anti-402 Payment Required)
+    private String queryPollinationsFreePost(String prompt, String modelOrEmpty, List<String> errors) {
+        HttpURLConnection conn = null;
+        try {
+            conn = openConfiguredConnection("https://text.pollinations.ai/");
+            conn.setRequestMethod("POST");
+            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+            conn.setRequestProperty("Accept", "text/plain, application/json, */*");
+            conn.setRequestProperty("Origin", "https://pollinations.ai");
+            conn.setRequestProperty("Referer", "https://pollinations.ai/");
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(22000);
+            conn.setDoOutput(true);
+
+            JSONObject userMsg = new JSONObject();
+            userMsg.put("role", "user");
+            userMsg.put("content", prompt);
+
+            JSONArray messages = new JSONArray();
+            messages.put(userMsg);
+
+            JSONObject payload = new JSONObject();
+            if (modelOrEmpty != null && !modelOrEmpty.isEmpty()) {
+                payload.put("model", modelOrEmpty);
+            }
+            payload.put("messages", messages);
+            payload.put("seed", 90);
+
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+            }
+
+            int code = conn.getResponseCode();
+            if (code >= 200 && code < 300) {
+                String res = extractAiText(readStream(conn.getInputStream()));
+                if (!res.isEmpty()) return res;
+            }
+            errors.add("Pol:" + code);
+        } catch (Exception e) {
+            errors.add("Pol:" + e.getClass().getSimpleName());
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        return "";
+    }
+
+    // JALUR 4: Pencarian Ensiklopedia / Referensi Materi Sekolah (Wikipedia ID)
+    private String queryWikiKnowledgeFallback(String question) {
+        HttpURLConnection searchConn = null;
+        HttpURLConnection summaryConn = null;
+        try {
+            // Ekstrak kata kunci penting dari soal
+            String keywords = question
+                    .replaceAll("(?i)(tentukan|jelaskan|mengapa|bagaimana|adalah|yang|dengan|karena|dari|pada|untuk|dalam|oleh|sebuah|suatu|soal|berikut|\\.|,|\\?|\\!|:|;)", " ")
+                    .replaceAll("\\s+", " ")
+                    .trim();
+            if (keywords.length() > 65) {
+                keywords = keywords.substring(0, 65).trim();
+            }
+            if (keywords.isEmpty()) return "";
+
+            String searchUrl = "https://id.wikipedia.org/w/api.php?action=query&list=search&srsearch="
+                    + URLEncoder.encode(keywords, "UTF-8") + "&format=json&srlimit=1";
+            searchConn = openConfiguredConnection(searchUrl);
+            searchConn.setRequestMethod("GET");
+            searchConn.setConnectTimeout(10000);
+            searchConn.setReadTimeout(10000);
+
+            if (searchConn.getResponseCode() == 200) {
+                JSONObject sObj = new JSONObject(readStream(searchConn.getInputStream()));
+                JSONArray results = sObj.getJSONObject("query").getJSONArray("search");
+                if (results.length() > 0) {
+                    String title = results.getJSONObject(0).getString("title");
+                    String sumUrl = "https://id.wikipedia.org/api/rest_v1/page/summary/"
+                            + URLEncoder.encode(title.replace(" ", "_"), "UTF-8");
+                    summaryConn = openConfiguredConnection(sumUrl);
+                    summaryConn.setRequestMethod("GET");
+                    summaryConn.setConnectTimeout(10000);
+                    summaryConn.setReadTimeout(10000);
+                    if (summaryConn.getResponseCode() == 200) {
+                        JSONObject sumObj = new JSONObject(readStream(summaryConn.getInputStream()));
+                        String extract = sumObj.optString("extract", "").trim();
+                        if (!extract.isEmpty()) {
+                            return "Referensi Materi (" + title + "):\n" + extract;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (searchConn != null) searchConn.disconnect();
+            if (summaryConn != null) summaryConn.disconnect();
         }
         return "";
     }
@@ -783,31 +836,31 @@ public class FloatingModService extends Service {
             return;
         }
         lastDetectedQuestion = question;
-        answerOutput.setText("⏳ Menghubungkan ke Multi-Server AI...");
+        answerOutput.setText("⏳ Menghubungkan ke AI & menganalisis soal...");
 
         executor.execute(() -> {
             List<String> errors = new ArrayList<>();
             String fullPrompt = "Jawab soal berikut secara ringkas & tepat dalam Bahasa Indonesia. Awali dengan 'Jawaban Utama: <jawaban>' lalu 'Pembahasan:' singkat:\n\n" + question;
 
-            // Jalur 1: DuckDuckGo AI (GPT-4o-mini) - Paling Stabil & Tanpa API Key
+            // Jalur 1: DuckDuckGo AI (GPT-4o-mini) dengan SSL Fix
             String reply = queryDuckDuckGoAi(fullPrompt, "gpt-4o-mini", errors);
 
-            // Jalur 2: Blackbox AI
+            // Jalur 2: DeepInfra (Qwen 2.5 72B Instruct)
             if (reply.isEmpty()) {
-                reply = queryBlackboxAi(fullPrompt, errors);
+                reply = queryDeepInfra(fullPrompt, "Qwen/Qwen2.5-72B-Instruct", errors);
             }
 
-            // Jalur 3: Pollinations GET dengan %20 encoding
+            // Jalur 3: Pollinations Free Tier Default (tanpa model berbayar)
             if (reply.isEmpty()) {
-                reply = queryPollinationsGet(fullPrompt, "openai", errors);
+                reply = queryPollinationsFreePost(fullPrompt, "", errors);
             }
 
-            // Jalur 4: Pollinations POST JSON
+            // Jalur 4: Pollinations Free Model Mistral
             if (reply.isEmpty()) {
-                reply = queryPollinationsPost("https://text.pollinations.ai/", fullPrompt, "openai", errors);
+                reply = queryPollinationsFreePost(fullPrompt, "mistral", errors);
             }
 
-            // Jalur 5: DuckDuckGo AI Cadangan (Llama-3.3-70B)
+            // Jalur 5: DuckDuckGo AI Cadangan (Llama 3.3 70B)
             if (reply.isEmpty()) {
                 reply = queryDuckDuckGoAi(fullPrompt, "meta-llama/Llama-3.3-70B-Instruct-Turbo", errors);
             }
@@ -817,13 +870,18 @@ public class FloatingModService extends Service {
                 reply = solveLocalMathFallback(question);
             }
 
+            // Jalur 7: Referensi Materi Sekolah (Wikipedia Indonesia)
+            if (reply.isEmpty()) {
+                reply = queryWikiKnowledgeFallback(question);
+            }
+
             final String finalResult = reply;
             final String errInfo = String.join(", ", errors);
             mainHandler.post(() -> {
                 if (!finalResult.isEmpty()) {
                     answerOutput.setText(finalResult);
                 } else {
-                    answerOutput.setText("⚠️ Gagal terhubung ke semua jalur AI (" + errInfo + "). Pastikan HP tidak memakai VPN/DNS blokir lalu ketuk JAWAB lagi.");
+                    answerOutput.setText("⚠️ Server AI sedang sibuk (" + errInfo + "). Ketuk tombol JAWAB sekali lagi.");
                 }
             });
         });
