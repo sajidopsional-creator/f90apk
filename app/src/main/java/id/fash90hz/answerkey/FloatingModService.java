@@ -14,6 +14,7 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.http.SslError;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -24,6 +25,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.SslErrorHandler;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -76,8 +78,6 @@ public class FloatingModService extends Service {
     private static final String[] USER_AGENTS = new String[]{
             "Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
             "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
-            "Mozilla/5.0 (Linux; Android 14; 23127PN0CG) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36",
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1",
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     };
 
@@ -608,7 +608,6 @@ public class FloatingModService extends Service {
                 || low.contains("来源网站")) {
             return true;
         }
-        // Tolak pesan error/spam berbahasa Mandarin jika terlalu banyak karakter CJK
         int cjkCount = 0;
         for (int i = 0; i < t.length(); i++) {
             char ch = t.charAt(i);
@@ -619,7 +618,122 @@ public class FloatingModService extends Service {
         return cjkCount > 6;
     }
 
-    private String queryWebViewMultiCluster(final String prompt, int rotationOffset) {
+    // 1. Native HTTP Direct Cluster (Tidak terpengaruh CORS / Origin header WebView)
+    private String queryDirectNativeCluster(String prompt, int offset) {
+        // Jalur Native A: OpenAI-Compatible Free Endpoints
+        List<String[]> openAiNodes = new ArrayList<>();
+        openAiNodes.add(new String[]{"https://api.llm7.io/v1/chat/completions", "gpt-4o-mini"});
+        openAiNodes.add(new String[]{"https://api.llm7.io/v1/chat/completions", "deepseek-v3"});
+        openAiNodes.add(new String[]{"https://free.v36.cm/v1/chat/completions", "gpt-4o-mini"});
+        Collections.rotate(openAiNodes, offset % openAiNodes.size());
+
+        for (String[] node : openAiNodes) {
+            HttpURLConnection conn = null;
+            try {
+                conn = openConfiguredConnection(node[0]);
+                conn.setRequestMethod("POST");
+                conn.setConnectTimeout(6500);
+                conn.setReadTimeout(9000);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setRequestProperty("Accept", "application/json");
+
+                JSONObject msg = new JSONObject();
+                msg.put("role", "user");
+                msg.put("content", prompt);
+                JSONArray msgs = new JSONArray();
+                msgs.put(msg);
+
+                JSONObject body = new JSONObject();
+                body.put("model", node[1]);
+                body.put("messages", msgs);
+                body.put("temperature", 0.2);
+
+                byte[] out = body.toString().getBytes(StandardCharsets.UTF_8);
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(out);
+                }
+
+                if (conn.getResponseCode() == 200) {
+                    String resp = readStream(conn.getInputStream());
+                    JSONObject obj = new JSONObject(resp);
+                    String content = obj.getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content");
+                    if (!isInvalidAiResponse(content)) {
+                        return content.trim();
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+
+        // Jalur Native B: Pollinations POST & GET tanpa CORS
+        String[] pollModels = new String[]{"openai", "deepseek", "mistral"};
+        for (int i = 0; i < pollModels.length; i++) {
+            String m = pollModels[(offset + i) % pollModels.length];
+            HttpURLConnection conn = null;
+            try {
+                conn = openConfiguredConnection("https://text.pollinations.ai/");
+                conn.setRequestMethod("POST");
+                conn.setConnectTimeout(6500);
+                conn.setReadTimeout(9500);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+
+                JSONObject msg = new JSONObject();
+                msg.put("role", "user");
+                msg.put("content", prompt);
+                JSONArray msgs = new JSONArray();
+                msgs.put(msg);
+
+                JSONObject body = new JSONObject();
+                body.put("messages", msgs);
+                body.put("model", m);
+                body.put("seed", 10000 + RNG.nextInt(899999));
+                body.put("private", true);
+
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(body.toString().getBytes(StandardCharsets.UTF_8));
+                }
+
+                if (conn.getResponseCode() == 200) {
+                    String text = readStream(conn.getInputStream());
+                    if (!isInvalidAiResponse(text)) {
+                        return text.trim();
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+
+        // Jalur Native C: Pollinations GET cepat
+        HttpURLConnection getConn = null;
+        try {
+            String qUrl = "https://text.pollinations.ai/" + URLEncoder.encode(prompt, "UTF-8")
+                    + "?model=openai-fast&seed=" + (10000 + RNG.nextInt(899999));
+            getConn = openConfiguredConnection(qUrl);
+            getConn.setRequestMethod("GET");
+            getConn.setConnectTimeout(6500);
+            getConn.setReadTimeout(9000);
+            if (getConn.getResponseCode() == 200) {
+                String text = readStream(getConn.getInputStream());
+                if (!isInvalidAiResponse(text)) {
+                    return text.trim();
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (getConn != null) getConn.disconnect();
+        }
+
+        return "";
+    }
+
+    // 2. WebView Cluster dengan SSL bypass & baseURL HTTPS valid
+    private String queryWebViewCluster(final String prompt, int rotationOffset) {
         final AtomicReference<String> resultRef = new AtomicReference<>("");
         final CountDownLatch latch = new CountDownLatch(1);
         final AtomicReference<WebView> webViewHolder = new AtomicReference<>(null);
@@ -658,7 +772,6 @@ public class FloatingModService extends Service {
                         + "<script>"
                         + "var p = " + escapedPrompt + ";"
                         + "var seed = " + (10000 + RNG.nextInt(899999)) + ";"
-                        + "var sid = '" + sid + "';"
                         + "function ok(txt) {"
                         + "  if (!txt) return false;"
                         + "  var s = String(txt).trim();"
@@ -670,84 +783,42 @@ public class FloatingModService extends Service {
                         + "  if (cjk > 6) return false;"
                         + "  return true;"
                         + "}"
-                        + "async function fetchTimeout(url, opts, ms) {"
-                        + "  const ctrl = new AbortController();"
-                        + "  const id = setTimeout(() => ctrl.abort(), ms);"
-                        + "  try {"
-                        + "    const res = await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));"
-                        + "    clearTimeout(id);"
-                        + "    return res;"
-                        + "  } catch (e) { clearTimeout(id); throw e; }"
-                        + "}"
-                        + "async function epOpenAi(url, model, extraHeaders) {"
-                        + "  var h = Object.assign({ 'Content-Type': 'application/json' }, extraHeaders || {});"
-                        + "  var r = await fetchTimeout(url, {"
-                        + "    method: 'POST', headers: h,"
-                        + "    body: JSON.stringify({ model: model, messages: [{ role: 'user', content: p }], temperature: 0.2, stream: false })"
-                        + "  }, 9000);"
-                        + "  if (!r.ok) throw new Error('HTTP ' + r.status);"
-                        + "  var j = await r.json();"
-                        + "  var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;"
-                        + "  if (ok(c)) return c; throw new Error('Empty');"
-                        + "}"
-                        + "async function epPollinations(model) {"
-                        + "  var r = await fetchTimeout('https://text.pollinations.ai/', {"
-                        + "    method: 'POST',"
-                        + "    headers: { 'Content-Type': 'application/json' },"
-                        + "    body: JSON.stringify({ messages: [{ role: 'user', content: p }], model: model, seed: seed, private: true })"
-                        + "  }, 9000);"
-                        + "  if (!r.ok) throw new Error('HTTP ' + r.status);"
-                        + "  var t = await r.text();"
-                        + "  if (ok(t)) return t; throw new Error('Empty');"
-                        + "}"
-                        + "async function epPollinationsGet(model) {"
-                        + "  var u = 'https://text.pollinations.ai/' + encodeURIComponent(p) + '?model=' + model + '&seed=' + seed + '&sid=' + sid;"
-                        + "  var r = await fetchTimeout(u, { method: 'GET' }, 8500);"
-                        + "  if (!r.ok) throw new Error('HTTP ' + r.status);"
-                        + "  var t = await r.text();"
-                        + "  if (ok(t)) return t; throw new Error('Empty');"
-                        + "}"
                         + "async function epPuter(model) {"
                         + "  if (typeof puter === 'undefined' || !puter.ai) throw new Error('NoPuter');"
                         + "  var res = await puter.ai.chat(p, { model: model });"
                         + "  var t = (typeof res === 'string') ? res : (res && res.message && res.message.content ? res.message.content : JSON.stringify(res));"
                         + "  if (ok(t)) return t; throw new Error('Empty');"
                         + "}"
-                        + "async function runCluster() {"
-                        + "  var tasks = ["
-                        + "    () => epOpenAi('https://api.llm7.io/v1/chat/completions', 'gpt-4o-mini'),"
-                        + "    () => epOpenAi('https://api.llm7.io/v1/chat/completions', 'deepseek-v3'),"
-                        + "    () => epOpenAi('https://free.v36.cm/v1/chat/completions', 'gpt-4o-mini'),"
-                        + "    () => epPollinations('openai'),"
-                        + "    () => epPollinations('deepseek'),"
-                        + "    () => epPollinationsGet('openai-fast'),"
-                        + "    () => epPuter('gpt-4o-mini'),"
-                        + "    () => epPuter('claude-3-5-sonnet')"
-                        + "  ];"
-                        + "  var offset = " + rotationOffset + " % tasks.length;"
-                        + "  var ordered = tasks.slice(offset).concat(tasks.slice(0, offset));"
-                        + "  for (var i = 0; i < ordered.length; i += 2) {"
-                        + "    var batch = [ordered[i]()];"
-                        + "    if (i + 1 < ordered.length) batch.push(ordered[i + 1]());"
-                        + "    try {"
-                        + "      var win = await Promise.any(batch);"
-                        + "      if (ok(win)) { AndroidBridge.onSuccess(win); return; }"
-                        + "    } catch (e) {}"
-                        + "  }"
+                        + "async function epPoll() {"
+                        + "  var r = await fetch('https://text.pollinations.ai/' + encodeURIComponent(p) + '?model=openai&seed=' + seed);"
+                        + "  if (!r.ok) throw new Error('HTTP');"
+                        + "  var t = await r.text();"
+                        + "  if (ok(t)) return t; throw new Error('Empty');"
+                        + "}"
+                        + "async function run() {"
+                        + "  try {"
+                        + "    var win = await Promise.any([epPoll(), epPuter('gpt-4o-mini'), epPuter('claude-3-5-sonnet')]);"
+                        + "    if (ok(win)) { AndroidBridge.onSuccess(win); return; }"
+                        + "  } catch (e) {}"
                         + "  AndroidBridge.onDone();"
                         + "}"
-                        + "runCluster();"
+                        + "setTimeout(run, 350);"
                         + "</script></body></html>";
 
-                wv.setWebViewClient(new WebViewClient());
-                wv.loadDataWithBaseURL("https://f90-" + sid + ".app.local/", html, "text/html", "UTF-8", null);
+                wv.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                        handler.proceed();
+                    }
+                });
+                wv.loadDataWithBaseURL("https://text.pollinations.ai/", html, "text/html", "UTF-8", null);
             } catch (Exception e) {
                 latch.countDown();
             }
         });
 
         try {
-            latch.await(20, TimeUnit.SECONDS);
+            latch.await(14, TimeUnit.SECONDS);
         } catch (InterruptedException ignored) {}
 
         mainHandler.post(() -> {
@@ -764,57 +835,86 @@ public class FloatingModService extends Service {
         return resultRef.get();
     }
 
-    private String queryDirectNativeFallback(String prompt, int offset) {
-        List<String> urls = new ArrayList<>();
-        urls.add("https://api.llm7.io/v1/chat/completions");
-        urls.add("https://free.v36.cm/v1/chat/completions");
-        Collections.rotate(urls, offset);
+    // 3. Fallback Pencarian Jawaban Cerdas (DuckDuckGo Instant Answer + Wikipedia)
+    private String queryWebSearchKnowledgeFallback(String question) {
+        HttpURLConnection ddgConn = null;
+        HttpURLConnection searchConn = null;
+        HttpURLConnection summaryConn = null;
+        try {
+            String cleanQ = question
+                    .replaceAll("(?i)(pilih jawaban berikut.*|jawaban anda.*|\\b[a-e]\\.\\s.*)", " ")
+                    .replaceAll("\\s+", " ")
+                    .trim();
+            if (cleanQ.length() > 100) cleanQ = cleanQ.substring(0, 100).trim();
 
-        for (String endpoint : urls) {
-            HttpURLConnection conn = null;
-            try {
-                conn = openConfiguredConnection(endpoint);
-                conn.setRequestMethod("POST");
-                conn.setConnectTimeout(8000);
-                conn.setReadTimeout(10000);
-                conn.setDoOutput(true);
-                conn.setRequestProperty("Content-Type", "application/json");
-                conn.setRequestProperty("Accept", "application/json");
-
-                JSONObject msg = new JSONObject();
-                msg.put("role", "user");
-                msg.put("content", prompt);
-                JSONArray msgs = new JSONArray();
-                msgs.put(msg);
-
-                JSONObject body = new JSONObject();
-                body.put("model", "gpt-4o-mini");
-                body.put("messages", msgs);
-                body.put("temperature", 0.2);
-
-                byte[] out = body.toString().getBytes(StandardCharsets.UTF_8);
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(out);
+            // A. DuckDuckGo Instant Answer API (Cepat & Bebas Limit)
+            String ddgUrl = "https://api.duckduckgo.com/?q=" + URLEncoder.encode(cleanQ, "UTF-8")
+                    + "&format=json&no_html=1&skip_disambig=1";
+            ddgConn = openConfiguredConnection(ddgUrl);
+            ddgConn.setRequestMethod("GET");
+            ddgConn.setConnectTimeout(6000);
+            ddgConn.setReadTimeout(6000);
+            if (ddgConn.getResponseCode() == 200) {
+                JSONObject ddg = new JSONObject(readStream(ddgConn.getInputStream()));
+                String abs = ddg.optString("AbstractText", "").trim();
+                if (!abs.isEmpty()) {
+                    return "Ringkasan Materi:\n" + abs;
                 }
+            }
 
-                if (conn.getResponseCode() == 200) {
-                    String resp = readStream(conn.getInputStream());
-                    JSONObject obj = new JSONObject(resp);
-                    String content = obj.getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content");
-                    if (!isInvalidAiResponse(content)) {
-                        return content.trim();
+            // B. Wikipedia Indonesia Search
+            String keywords = cleanQ
+                    .replaceAll("(?i)(tentukan|jelaskan|mengapa|bagaimana|adalah|yang|dengan|karena|dari|pada|untuk|dalam|oleh|sebuah|suatu|soal|berikut|di|bila|sebesar|maka|besarnya|kemungkinan|hewan|tersebut|termasuk|ke|mempunyai|ciri|pilih|jawaban|disebut|orang|seorang|\\.|,|\\?|\\!|:|;)", " ")
+                    .replaceAll("\\s+", " ")
+                    .trim();
+            if (keywords.length() > 55) keywords = keywords.substring(0, 55).trim();
+            if (keywords.isEmpty()) return "";
+
+            String searchUrl = "https://id.wikipedia.org/w/api.php?action=query&list=search&srsearch="
+                    + URLEncoder.encode(keywords, "UTF-8") + "&format=json&srlimit=1";
+            searchConn = openConfiguredConnection(searchUrl);
+            searchConn.setRequestMethod("GET");
+            searchConn.setConnectTimeout(6000);
+            searchConn.setReadTimeout(6000);
+
+            if (searchConn.getResponseCode() == 200) {
+                JSONObject sObj = new JSONObject(readStream(searchConn.getInputStream()));
+                JSONArray results = sObj.getJSONObject("query").getJSONArray("search");
+                if (results.length() > 0) {
+                    String title = results.getJSONObject(0).getString("title");
+                    String sumUrl = "https://id.wikipedia.org/api/rest_v1/page/summary/"
+                            + URLEncoder.encode(title.replace(" ", "_"), "UTF-8");
+                    summaryConn = openConfiguredConnection(sumUrl);
+                    summaryConn.setRequestMethod("GET");
+                    summaryConn.setConnectTimeout(6000);
+                    summaryConn.setReadTimeout(6000);
+                    if (summaryConn.getResponseCode() == 200) {
+                        JSONObject sumObj = new JSONObject(readStream(summaryConn.getInputStream()));
+                        String extract = sumObj.optString("extract", "").trim();
+                        if (!extract.isEmpty()) {
+                            return "Referensi Materi (" + title + "):\n" + extract;
+                        }
                     }
                 }
-            } catch (Exception ignored) {
-            } finally {
-                if (conn != null) conn.disconnect();
             }
+        } catch (Exception ignored) {
+        } finally {
+            if (ddgConn != null) ddgConn.disconnect();
+            if (searchConn != null) searchConn.disconnect();
+            if (summaryConn != null) summaryConn.disconnect();
         }
         return "";
     }
 
     private String solveLocalSubjectKnowledge(String question) {
         String q = question.toLowerCase(Locale.ROOT);
+
+        // PAI / Akidah Akhlak: Pergaulan remaja / lawan jenis
+        if ((q.contains("sikap terpuji") && q.contains("remaja")) || (q.contains("berteman") && q.contains("lawan jenis") && q.contains("batas"))) {
+            return "Jawaban Utama: B. berteman dengan lain jenis dalam batas kebutuhan tertentu\n\n"
+                    + "Pembahasan:\n"
+                    + "• Dalam etika pergaulan remaja (Akidah Akhlak), berteman dengan lawan jenis diperbolehkan selama menjaga adab, batasan syariat, dan hanya dalam batas kebutuhan/keperluan yang wajar (tidak berkhalwat atau pergaulan bebas).";
+        }
 
         // PAI / Agama Islam: Pengertian Muslim, Mukmin, Mukhlis, Muhsin
         if (q.contains("tunduk") && (q.contains("berserah diri") || q.contains("menyerahkan diri")) && q.contains("allah")) {
@@ -826,23 +926,19 @@ public class FloatingModService extends Service {
                     + "• Muhsin: orang yang berbuat kebaikan (ihsan).";
         }
 
-        // Biologi: Ciri hewan (Porifera, Coelenterata/Cnidaria, Platyhelminthes, dll)
+        // Biologi: Ciri hewan (Coelenterata/Cnidaria)
         if ((q.contains("bersel banyak") || q.contains("multiseluler")) && q.contains("tentakel") && (q.contains("tidak mempunyai anus") || q.contains("tidak memiliki anus"))) {
             if (q.contains("bertunas") || q.contains("polip") || q.contains("medusa")) {
                 return "Jawaban Utama: B. Coelenterata (Cnidaria)\n\n"
                         + "Pembahasan:\n"
-                        + "• Ciri khas Coelenterata (seperti Hydra, ubur-ubur, anemon laut): tubuh multiseluler (bersel banyak), simetri radial, memiliki tentakel di sekitar mulut.\n"
-                        + "• Sistem pencernaan gastrovaskuler (punya mulut namun tidak mempunyai anus).\n"
-                        + "• Reproduksi aseksual dilakukan dengan membentuk tunas (bertunas) pada fase polip.";
+                        + "• Ciri khas Coelenterata (seperti Hydra, ubur-ubur): tubuh multiseluler, simetri radial, memiliki tentakel di sekitar mulut, tidak mempunyai anus, dan berkembang biak dengan bertunas.";
             }
         }
 
         if (q.contains("louis pasteur") || q.contains("generatio spontanea") || q.contains("leher angsa")) {
             return "Jawaban Utama: D. botol berbentuk leher angsa\n\n"
                     + "Pembahasan:\n"
-                    + "• Louis Pasteur menggunakan labu berleher angsa berisi kaldu.\n"
-                    + "• Udara tetap bisa masuk, tetapi debu dan mikroorganisme terperangkap di lekukan leher angsa sehingga kaldu tetap steril.\n"
-                    + "• Membantah teori abiogenesis (generatio spontanea) dan mendukung teori biogenesis.";
+                    + "• Louis Pasteur menggunakan labu berleher angsa berisi kaldu untuk membantah teori abiogenesis.";
         }
 
         if (q.contains("efisiensi ekologi") || (q.contains("biomassa") && q.contains("produsen"))) {
@@ -872,8 +968,6 @@ public class FloatingModService extends Service {
                     String ansStr = (ansGram == Math.floor(ansGram)) ? String.valueOf((long) ansGram) : String.format(Locale.US, "%.2f", ansGram);
                     return "Jawaban Utama: " + ansStr + " g\n\n"
                             + "Pembahasan:\n"
-                            + "• Biomassa Produsen = " + (long) prodMass + " g\n"
-                            + "• Efisiensi tiap tingkat = " + (int) (eff * 100) + "%\n"
                             + "• " + targetLabel + " = " + (long) prodMass + " × (" + eff + ")^" + steps + " = " + ansStr + " gram";
                 }
             } catch (Exception ignored) {}
@@ -883,16 +977,10 @@ public class FloatingModService extends Service {
             boolean tarikKeAtas = q.contains("ditarik") || q.contains("ke atas") || q.contains("di atas");
             boolean tekanKeBawah = q.contains("ditekan") || (q.contains("didorong") && q.contains("bawah"));
             if (tekanKeBawah) {
-                return "Jawaban Utama: W + F sin θ\n\n"
-                        + "Pembahasan:\n"
-                        + "• Gaya berat ke bawah = W dan komponen gaya tekan ke bawah = F sin θ.\n"
-                        + "• Pada arah vertikal (ΣFy = 0): N - W - F sin θ = 0 → N = W + F sin θ.";
+                return "Jawaban Utama: W + F sin θ\n\nPembahasan:\n• N = W + F sin θ.";
             }
             if (tarikKeAtas) {
-                return "Jawaban Utama: C. W - F sin θ\n\n"
-                        + "Pembahasan:\n"
-                        + "• Gaya tarik F bersudut θ memiliki komponen vertikal ke atas sebesar F sin θ.\n"
-                        + "• Pada arah vertikal (ΣFy = 0): N + F sin θ - W = 0 → N = W - F sin θ.";
+                return "Jawaban Utama: C. W - F sin θ\n\nPembahasan:\n• N = W - F sin θ.";
             }
         }
 
@@ -916,54 +1004,6 @@ public class FloatingModService extends Service {
         return "";
     }
 
-    private String queryWikiKnowledgeFallback(String question) {
-        HttpURLConnection searchConn = null;
-        HttpURLConnection summaryConn = null;
-        try {
-            String keywords = question
-                    .replaceAll("(?i)(tentukan|jelaskan|mengapa|bagaimana|adalah|yang|dengan|karena|dari|pada|untuk|dalam|oleh|sebuah|suatu|soal|berikut|di|bila|sebesar|maka|besarnya|kemungkinan|hewan|tersebut|termasuk|ke|mempunyai|ciri|pilih|jawaban|disebut|orang|\\.|,|\\?|\\!|:|;)", " ")
-                    .replaceAll("\\s+", " ")
-                    .trim();
-            if (keywords.length() > 65) {
-                keywords = keywords.substring(0, 65).trim();
-            }
-            if (keywords.isEmpty()) return "";
-
-            String searchUrl = "https://id.wikipedia.org/w/api.php?action=query&list=search&srsearch="
-                    + URLEncoder.encode(keywords, "UTF-8") + "&format=json&srlimit=1";
-            searchConn = openConfiguredConnection(searchUrl);
-            searchConn.setRequestMethod("GET");
-            searchConn.setConnectTimeout(8000);
-            searchConn.setReadTimeout(8000);
-
-            if (searchConn.getResponseCode() == 200) {
-                JSONObject sObj = new JSONObject(readStream(searchConn.getInputStream()));
-                JSONArray results = sObj.getJSONObject("query").getJSONArray("search");
-                if (results.length() > 0) {
-                    String title = results.getJSONObject(0).getString("title");
-                    String sumUrl = "https://id.wikipedia.org/api/rest_v1/page/summary/"
-                            + URLEncoder.encode(title.replace(" ", "_"), "UTF-8");
-                    summaryConn = openConfiguredConnection(sumUrl);
-                    summaryConn.setRequestMethod("GET");
-                    summaryConn.setConnectTimeout(8000);
-                    summaryConn.setReadTimeout(8000);
-                    if (summaryConn.getResponseCode() == 200) {
-                        JSONObject sumObj = new JSONObject(readStream(summaryConn.getInputStream()));
-                        String extract = sumObj.optString("extract", "").trim();
-                        if (!extract.isEmpty()) {
-                            return "Referensi Materi (" + title + "):\n" + extract;
-                        }
-                    }
-                }
-            }
-        } catch (Exception ignored) {
-        } finally {
-            if (searchConn != null) searchConn.disconnect();
-            if (summaryConn != null) summaryConn.disconnect();
-        }
-        return "";
-    }
-
     private void solveQuestion(String question, boolean forceRefresh) {
         if (!isProAllowed()) {
             stopSelf();
@@ -982,27 +1022,27 @@ public class FloatingModService extends Service {
         }
 
         int turn = QUERY_COUNTER.incrementAndGet();
-        answerOutput.setText("⏳ Memproses soal #" + turn + " (Multi-Server AI)...");
+        answerOutput.setText("⏳ Memproses soal #" + turn + " (Direct AI Engine)...");
 
         executor.execute(() -> {
             String fullPrompt = "Jawab soal berikut secara ringkas, akurat, & jelas dalam Bahasa Indonesia. Awali dengan 'Jawaban Utama: <jawaban>' lalu 'Pembahasan:' singkat:\n\n" + question;
 
-            // 1. Cek solver rumus/materi instan lokal dulu (0ms, anti limit)
+            // 1. Cek solver rumus/materi instan lokal dulu
             String reply = solveLocalSubjectKnowledge(question);
 
-            // 2. Jika bukan soal template lokal, tembak multi-cluster AI dengan rotasi server & UA
+            // 2. Prioritaskan Native HTTP Direct Cluster (Anti-CORS & Anti-Origin block)
             if (reply.isEmpty()) {
-                reply = queryWebViewMultiCluster(fullPrompt, turn);
+                reply = queryDirectNativeCluster(fullPrompt, turn);
             }
 
-            // 3. Jika WebView cluster belum merespons, coba native HTTP POST dengan rotasi IP/UA
+            // 3. Jika Native belum dapat, jalankan WebView Cluster dengan baseURL valid
             if (reply.isEmpty()) {
-                reply = queryDirectNativeFallback(fullPrompt, turn);
+                reply = queryWebViewCluster(fullPrompt, turn);
             }
 
-            // 4. Fallback terakhir ke Wikipedia API jika semua endpoint AI sedang padat
+            // 4. Fallback terakhir ke DuckDuckGo & Wikipedia API
             if (reply.isEmpty()) {
-                reply = queryWikiKnowledgeFallback(question);
+                reply = queryWebSearchKnowledgeFallback(question);
             }
 
             final String finalResult = reply;
@@ -1011,7 +1051,7 @@ public class FloatingModService extends Service {
                     ANSWER_CACHE.put(cacheKey, finalResult);
                     answerOutput.setText(finalResult);
                 } else {
-                    answerOutput.setText("⚠️ Koneksi ke seluruh node AI terputus. Cek kuota/sinyal internet lalu ketuk JAWAB.");
+                    answerOutput.setText("⚠️ Server AI sedang padat. Pastikan VPN/DNS Pribadi tidak memblokir API lalu ketuk JAWAB.");
                 }
             });
         });
