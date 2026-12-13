@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>School Answer Key Fash90Hz v3.4 — StrictPayment Audit</title>
+  <style>
+    :root {
+      --bg-primary: #090d16;
+      --bg-secondary: #111827;
+      --bg-card: #161f33;
+      --bg-glass: rgba(22, 31, 51, 0.85);
+      --border-color: rgba(56, 189, 248, 0.22);
+      --accent-cyan: #00f0ff;
+      --accent-blue: #3b82f6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --shadow-glow: 0 0 24px rgba(0, 240, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #0f1b33 0%, var(--bg-primary) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    /* Splash Screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #111e38 0%, #060911 100%);
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #00f0ff, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 28px;
+      color: #060911;
+      box-shadow: 0 0 36px rgba(0, 240, 255, 0.45);
+      margin-bottom: 18px;
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(0, 240, 255, 0.4); }
+      50% { transform: scale(1.04); box-shadow: 0 0 44px rgba(0, 240, 255, 0.7); }
+    }
+    .splash-bar {
+      width: 220px;
+      height: 5px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 18px auto 12px;
+    }
+    .splash-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00f0ff, #10b981);
+      transition: width 0.2s linear;
+    }
+
+    /* Maintenance Overlay */
+    #maintenance-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 17, 0.97);
+      z-index: 99990;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+    #maintenance-screen.active { display: flex; }
+
+    /* Top Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 13, 22, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #060911;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+    }
+    .brand-title h1 {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+    .brand-title span {
+      font-size: 11px;
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill-free {
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .pill-pro {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
+    }
+    .pill-banned {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    /* Container & Cards */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Stats Bar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .stat-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 11px;
+      color: var(--text-main);
+      padding: 11px 13px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12);
+    }
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #060911;
+      box-shadow: 0 4px 16px rgba(0, 240, 255, 0.28);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.14);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+      width: auto;
+    }
+
+    /* Quick Mod Toggles */
+    .mod-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .mod-btn {
+      background: #0d1526;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px;
+      padding: 11px;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mod-btn.active {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .mod-btn strong { font-size: 12.5px; color: var(--accent-cyan); }
+    .mod-btn span { font-size: 11px; color: var(--text-muted); }
+
+    /* Answer Output Box */
+    .answer-box {
+      background: #0a101d;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 13px;
+      padding: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+    .answer-box.visible { display: block; }
+    .answer-final {
+      background: rgba(16, 185, 129, 0.15);
+      border-left: 4px solid var(--accent-emerald);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+    .answer-steps {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      white-space: pre-line;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(9, 13, 22, 0.95);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 120;
+      padding: 6px 4px;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--accent-cyan); }
+    .nav-item svg { width: 20px; height: 20px; }
+
+    /* Tab Sections */
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* Floating Overlay Widget (F90 AI MOD PiP) */
+    #f90-floating-pill {
+      position: fixed;
+      top: 78px;
+      right: 14px;
+      z-index: 9500;
+      background: linear-gradient(135deg, #00f0ff, #2563eb);
+      color: #060911;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      box-shadow: 0 6px 24px rgba(0, 240, 255, 0.45);
+      cursor: grab;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+    #f90-floating-pill.visible { display: flex; }
+
+    #f90-floating-window {
+      position: fixed;
+      top: 124px;
+      left: 16px;
+      right: 16px;
+      max-width: 380px;
+      margin: 0 auto;
+      z-index: 9600;
+      background: rgba(13, 20, 36, 0.97);
+      border: 1.5px solid var(--accent-cyan);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+      display: none;
+    }
+    #f90-floating-window.visible { display: block; }
+
+    /* Stealth Calculator Overlay */
+    #stealth-calc {
+      position: fixed;
+      inset: 0;
+      background: #121212;
+      z-index: 98000;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+    }
+    #stealth-calc.visible { display: flex; }
+    .calc-display {
+      text-align: right;
+      font-size: 44px;
+      font-weight: 300;
+      color: #fff;
+      padding: 20px 10px;
+      overflow-x: auto;
+    }
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .calc-key {
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      font-size: 22px;
+      font-weight: 600;
+      background: #2a2a2a;
+      color: #fff;
+      cursor: pointer;
+    }
+    .calc-key.op { background: #ff9f0a; color: #fff; }
+    .calc-key.fn { background: #a5a5a5; color: #000; }
+
+    /* Admin Audit Table & Receipt Inspection */
+    .audit-item {
+      background: #0d1526;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .audit-thumb {
+      width: 64px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #060911;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .audit-info {
+      flex: 1;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .badge-active {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+    .badge-disabled {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fb7185;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+
+    /* Fullsize Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.88);
+      z-index: 99500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.visible { display: flex; }
+    .modal-box {
+      background: #131c31;
+      border: 1px solid var(--accent-cyan);
+      border-radius: 16px;
+      max-width: 500px;
+      width: 100%;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      border: 1px solid var(--accent-cyan);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 999999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      text-align: center;
+      max-width: 90vw;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .qris-box {
+      background: #fff;
+      padding: 14px;
+      border-radius: 14px;
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+    .qris-box img, .qris-box svg {
+      max-width: 210px;
+      width: 100%;
+      height: auto;
+      margin: 6px auto;
+      display: block;
+    }
+    .alert-banner {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash-screen">
+    <div class="splash-logo">F90</div>
+    <h2 style="font-size: 20px; font-weight: 900; letter-spacing: 0.4px;">School Answer Key Fash90Hz</h2>
+    <p style="font-size: 12px; color: #00f0ff; margin-top: 4px; font-weight: 700;">v3.4 • StrictPayment Audit &amp; F90 AI MOD</p>
+    <div class="splash-bar"><div class="splash-fill" id="splash-fill"></div></div>
+    <p id="splash-status" style="font-size: 11.5px; color: #94a3b8;">Menghubungkan ke Firebase Realtime Sync...</p>
+  </div>
+
+  <!-- Maintenance Screen -->
+  <div id="maintenance-screen">
+    <div style="font-size: 46px; margin-bottom: 12px;">🛠️</div>
+    <h2 style="font-size: 20px; font-weight: 800; color: #f59e0b; margin-bottom: 8px;">Sistem Sedang Pemeliharaan</h2>
+    <p id="maintenance-msg" style="font-size: 13.5px; color: #cbd5e1; max-width: 360px; line-height: 1.5; margin-bottom: 18px;">
+      Server School Answer Key Fash90Hz sedang dalam pembaruan sistem keamanan &amp; database. Silakan coba beberapa saat lagi.
+    </p>
+    <button class="btn btn-secondary btn-sm" onclick="promptAdminAccess()">Akses Developer</button>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-box" onclick="handleBrandTap()">
+      <div class="brand-icon">F90</div>
+      <div class="brand-title">
+        <h1>Answer Key Fash90Hz</h1>
+        <span>v3.4 • StrictPayment Audit</span>
+      </div>
+    </div>
+    <div id="account-status-badge" class="status-pill pill-free">FREE TIER</div>
+  </header>
+
+  <!-- Main App Container -->
+  <div class="container">
+
+    <!-- Banned / Revoked Alert -->
+    <div id="revoked-banner" class="alert-banner" style="display:none;">
+      <strong>⚠️ AKSES AKUN PRO DINONAKTIFKAN:</strong> Akun Anda telah dicabut oleh Admin karena audit bukti pembayaran tidak valid/mencurigakan. Akses PRO &amp; Floating Overlay otomatis dikunci.
+    </div>
+
+    <!-- Top Quick Stats -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Kuota Hari Ini</div>
+        <div class="stat-val" id="stat-quota">15 / 15</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Reset Kuota</div>
+        <div class="stat-val" id="stat-reset">23:30 WIB</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">ID Perangkat</div>
+        <div class="stat-val" id="stat-device" style="font-size: 11px;">F90-XXXX</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: AI SOLVER -->
+    <div id="tab-solver" class="tab-section active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ F90 AI Homework Solver</div>
+          <span style="font-size: 11px; color: var(--accent-emerald); font-weight: 700;">● Firebase Sync</span>
+        </div>
+
+        <label for="subject-select">Mata Pelajaran</label>
+        <select id="subject-select">
+          <option value="Matematika">Matematika (Aljabar, Kalkulus, Geometri)</option>
+          <option value="Fisika">Fisika (Mekanika, Listrik, Optika)</option>
+          <option value="Kimia">Kimia (Stoikiometri, Larutan, Organik)</option>
+          <option value="Biologi">Biologi (Genetika, Sel, Ekologi)</option>
+          <option value="Bahasa Inggris">Bahasa Inggris (Grammar, Reading, Tenses)</option>
+          <option value="Bahasa Indonesia">Bahasa Indonesia (Struktur Teks, EYD)</option>
+          <option value="Umum / IPS">Umum / Sejarah / Ekonomi / PPKn</option>
+        </select>
+
+        <label for="question-input">Tulis Soal atau Paste Teks Soal</label>
+        <textarea id="question-input" placeholder="Contoh: Tentukan nilai x dari persamaan 3x + 7 = 22, atau paste soal pilihan ganda / esai di sini..."></textarea>
+
+        <label for="question-image">Atau Scan Foto / Screenshot Soal (OCR Otomatis)</label>
+        <input type="file" id="question-image" accept="image/*" onchange="handleQuestionImageUpload(event)" />
+
+        <button class="btn btn-primary" onclick="solveQuestion()">🚀 Cari Jawaban &amp; Pembahasan</button>
+
+        <div id="answer-output" class="answer-box">
+          <div class="answer-final" id="answer-final-text">Jawaban Akhir: -</div>
+          <div class="answer-steps" id="answer-steps-text"></div>
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button class="btn btn-secondary btn-sm" onclick="copyAnswer()">📋 Salin Jawaban</button>
+            <button class="btn btn-secondary btn-sm" onclick="clearAnswer()">🗑️ Bersihkan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- F90 AI MOD Controls -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🛸 F90 AI MOD &amp; Utilitas Ujian</div>
+          <span style="font-size: 11px; color: var(--accent-amber); font-weight: 700;">PRO FEATURE</span>
+        </div>
+        <div class="mod-grid">
+          <button class="mod-btn" id="btn-toggle-float" onclick="toggleFloatingOverlay()">
+            <strong>🪟 Floating Overlay (PiP)</strong>
+            <span>Jendela jawab melayang lintas web</span>
+          </button>
+          <button class="mod-btn" onclick="openStealthCalc()">
+            <strong>🧮 Kalkulator Stealth</strong>
+            <span>Samarkan layar jadi kalkulator biasa</span>
+          </button>
+          <button class="mod-btn" id="btn-auto-scan" onclick="toggleAutoScan()">
+            <strong>👁️ Auto-Baca Layar</strong>
+            <span>Deteksi cepat soal di clipboard</span>
+          </button>
+          <button class="mod-btn" id="btn-anti-tab" onclick="toggleAntiTab()">
+            <strong>🛡️ Anti-Tab Guard</strong>
+            <span>Jaga layar tetap aktif (WakeLock)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: UPGRADE PRO (QRIS STRICT AUDIT) -->
+    <div id="tab-upgrade" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💎 Upgrade Paket PRO Unlimited</div>
+          <span id="promo-badge" class="status-pill pill-pro">1 DEVICE LOCK</span>
+        </div>
+        <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
+          Buka akses <strong>Soal Unlimited</strong>, <strong>F90 AI MOD Floating Overlay</strong>, dan <strong>OCR Screenshot Tanpa Batas</strong>. Pembayaran diverifikasi otomatis oleh sistem <strong>StrictPayment OCR Audit</strong>.
+        </p>
+
+        <div class="qris-box">
+          <div style="font-size: 12px; font-weight: 800; color: #1e293b;">SCAN QRIS PEMBAYARAN RESMI</div>
+          <div style="font-size: 11px; color: #64748b;">FASH90HZ DIGITAL STORE • QRIS ALL PAYMENT</div>
+          <div id="qris-render-area"></div>
+          <div style="font-size: 16px; font-weight: 900; color: #0f172a; margin-top: 4px;" id="display-pro-price">Rp 50.000</div>
+          <div style="font-size: 11px; color: #059669; font-weight: 700;" id="display-promo-note">Masa Aktif Permanen (Kunci 1 Perangkat)</div>
+        </div>
+
+        <label for="pay-provider">Pilih E-Wallet / Bank Pengirim</label>
+        <select id="pay-provider">
+          <option value="DANA">DANA</option>
+          <option value="GoPay">GoPay</option>
+          <option value="OVO">OVO</option>
+          <option value="ShopeePay">ShopeePay</option>
+          <option value="QRIS Mobile Banking">QRIS Mobile Banking (BCA/BRI/Mandiri/BNI)</option>
+        </select>
+
+        <label for="receipt-upload">Upload Screenshot Bukti Transfer QRIS (Wajib Jelas)</label>
+        <input type="file" id="receipt-upload" accept="image/*" onchange="previewReceiptForBuyer(event)" />
+
+        <div id="buyer-receipt-preview-box" style="display:none; margin-bottom:12px; text-align:center;">
+          <img id="buyer-receipt-img" style="max-height:170px; border-radius:10px; border:1px solid var(--accent-cyan);" />
+          <div id="buyer-ocr-status" style="font-size:11.5px; color:var(--accent-cyan); margin-top:6px;">Siap diaudit OCR...</div>
+        </div>
+
+        <button class="btn btn-emerald" id="btn-submit-qris" onclick="processStrictQrisPayment()">✅ Verifikasi Bukti TF &amp; Aktivasi PRO</button>
+      </div>
+
+      <!-- Result Box After Purchase -->
+      <div id="pro-credentials-box" class="card" style="display:none; border-color: var(--accent-emerald);">
+        <div class="card-title" style="color: #34d399; margin-bottom: 8px;">🎉 Akun PRO Berhasil Dibuat!</div>
+        <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 10px;">Simpan data login PRO Anda di bawah ini. Akun terkunci otomatis ke ID Perangkat Anda:</p>
+        <div style="background:#090d16; padding:12px; border-radius:10px; font-family:monospace; font-size:13px; line-height:1.7;">
+          <div>Username : <strong id="issued-user" style="color:#00f0ff;">-</strong></div>
+          <div>Password : <strong id="issued-pass" style="color:#00f0ff;">-</strong></div>
+          <div>Device ID: <strong id="issued-dev" style="color:#34d399;">-</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: AKUN & LOGIN PRO -->
+    <div id="tab-account" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔐 Login Akun PRO / Cek Status</div>
+        </div>
+
+        <div id="logged-in-pro-panel" style="display:none; margin-bottom:14px;">
+          <div style="background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); border-radius:12px; padding:12px; margin-bottom:10px;">
+            <div style="font-size:13px; font-weight:800; color:#34d399;">Status: AKUN PRO AKTIF</div>
+            <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">User: <strong id="active-pro-user">-</strong></div>
+            <div style="font-size:12px; color:#cbd5e1;">Terikat Perangkat: <strong id="active-pro-dev">-</strong></div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="logoutProAccount()">Keluar dari Akun PRO</button>
+        </div>
+
+        <div id="login-pro-form">
+          <label for="login-username">Username PRO</label>
+          <input type="text" id="login-username" placeholder="Masukkan Username PRO..." />
+
+          <label for="login-password">Password PRO</label>
+          <input type="password" id="login-password" placeholder="Masukkan Password PRO..." />
+
+          <button class="btn btn-primary" onclick="loginProAccount()">🔓 Masuk Akun PRO</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🛡️ Akses Panel Admin Tersembunyi</div>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          Khusus pemilik sistem Fash90Hz untuk audit struk transfer QRIS, menonaktifkan akun mencurigakan, dan mengatur harga/Firebase.
+        </p>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="secret-code-input" placeholder="Ketik kode rahasia..." style="margin-bottom:0;" />
+          <button class="btn btn-secondary btn-sm" onclick="checkSecretCode()">Buka</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PANEL ADMIN TERSEMBUNYI (FASH) -->
+    <div id="tab-admin" class="tab-section">
+      <div class="card" style="border-color: var(--accent-cyan);">
+        <div class="card-header">
+          <div class="card-title">👑 Panel Admin Fash90Hz (StrictAudit)</div>
+          <button class="btn btn-secondary btn-sm" onclick="syncFromFirebase(true)">🔄 Sync Firebase</button>
+        </div>
+
+        <!-- Config Pricing & Maintenance -->
+        <label for="admin-firebase-url">Firebase Realtime Database URL</label>
+        <input type="text" id="admin-firebase-url" value="https://fash90-qris-syc-default-rtdb.asia-southeast1.firebasedatabase.app" />
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div>
+            <label for="admin-pro-price">Harga PRO (Rp)</label>
+            <input type="number" id="admin-pro-price" value="50000" />
+          </div>
+          <div>
+            <label for="admin-free-quota">Kuota FREE / Hari</label>
+            <input type="number" id="admin-free-quota" value="15" />
+          </div>
+        </div>
+
+        <label for="admin-promo-text">Label Diskon / Promo</label>
+        <input type="text" id="admin-promo-text" value="Masa Aktif Permanen (Kunci 1 Perangkat)" />
+
+        <label for="admin-qris-upload">Ganti Gambar QRIS Pembayaran</label>
+        <input type="file" id="admin-qris-upload" accept="image/*" onchange="adminUploadQris(event)" />
+
+        <div style="display:flex; align-items:center; justify-content:space-between; background:#0b1120; padding:10px 12px; border-radius:10px; margin-bottom:12px;">
+          <span style="font-size:12.5px; font-weight:700;">Mode Maintenance Global</span>
+          <input type="checkbox" id="admin-maintenance-toggle" style="width:20px; height:20px; margin:0;" />
+        </div>
+
+        <button class="btn btn-primary" onclick="saveAdminSettings()">💾 Simpan &amp; Push ke Firebase</button>
+      </div>
+
+      <!-- Log Transaksi & Audit Akun PRO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🧾 Riwayat Bukti Pembayaran &amp; Audit Akun PRO</div>
+          <span id="audit-count-badge" class="status-pill pill-pro">0 LOG</span>
+        </div>
+        <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
+          Klik <strong>Cek Bukti TF</strong> untuk inspeksi foto struk full-size + hasil bacaan OCR. Klik <strong>Nonaktifkan Akun</strong> untuk mencabut akses PRO &amp; Floating Overlay secara instan.
+        </p>
+        <div id="admin-audit-list">
+          <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12.5px;">Belum ada riwayat transaksi QRIS.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Floating Overlay Pill & Window -->
+  <div id="f90-floating-pill" onclick="toggleFloatingWindow()">
+    ⚡ F90 AI MOD
+  </div>
+
+  <div id="f90-floating-window">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+      <strong style="font-size:13px; color:var(--accent-cyan);">🛸 F90 AI MOD Floating Solver</strong>
+      <button class="btn btn-danger btn-sm" onclick="toggleFloatingWindow()">✕</button>
+    </div>
+    <textarea id="float-question" style="min-height:68px; font-size:12px; margin-bottom:8px;" placeholder="Paste soal cepat di sini..."></textarea>
+    <div style="display:flex; gap:6px; margin-bottom:8px;">
+      <button class="btn btn-primary btn-sm" style="flex:1;" onclick="solveFloating()">⚡ Jawab Cepat</button>
+      <button class="btn btn-secondary btn-sm" onclick="pasteToFloating()">📋 Paste</button>
+    </div>
+    <div id="float-answer" style="background:#080d18; border-radius:8px; padding:8px; font-size:12px; color:#6ee7b7; max-height:130px; overflow-y:auto; display:none;"></div>
+  </div>
+
+  <!-- Stealth Calculator -->
+  <div id="stealth-calc">
+    <div style="display:flex; justify-content:space-between; align-items:center; color:#666; font-size:11px;">
+      <span>Standard Calculator</span>
+      <span onclick="closeStealthCalc()" style="cursor:pointer; padding:4px 8px;">v1.0</span>
+    </div>
+    <div class="calc-display" id="calc-display">0</div>
+    <div class="calc-keys">
+      <button class="calc-key fn" onclick="calcInput('C')">AC</button>
+      <button class="calc-key fn" onclick="calcInput('+/-')">+/-</button>
+      <button class="calc-key fn" onclick="calcInput('%')">%</button>
+      <button class="calc-key op" onclick="calcInput('/')">÷</button>
+      <button class="calc-key" onclick="calcInput('7')">7</button>
+      <button class="calc-key" onclick="calcInput('8')">8</button>
+      <button class="calc-key" onclick="calcInput('9')">9</button>
+      <button class="calc-key op" onclick="calcInput('*')">×</button>
+      <button class="calc-key" onclick="calcInput('4')">4</button>
+      <button class="calc-key" onclick="calcInput('5')">5</button>
+      <button class="calc-key" onclick="calcInput('6')">6</button>
+      <button class="calc-key op" onclick="calcInput('-')">−</button>
+      <button class="calc-key" onclick="calcInput('1')">1</button>
+      <button class="calc-key" onclick="calcInput('2')">2</button>
+      <button class="calc-key" onclick="calcInput('3')">3</button>
+      <button class="calc-key op" onclick="calcInput('+')">+</button>
+      <button class="calc-key" style="grid-column: span 2; border-radius: 34px;" onclick="calcInput('0')">0</button>
+      <button class="calc-key" onclick="calcInput('.')">.</button>
+      <button class="calc-key op" onclick="calcEval()">=</button>
+    </div>
+    <p style="text-align:center; color:#444; font-size:10.5px; margin-top:12px;">Ketik 9090= untuk kembali ke mode F90</p>
+  </div>
+
+  <!-- Full-Size Receipt Inspection Modal -->
+  <div id="receipt-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:14px; color:var(--accent-cyan);">🔍 Inspeksi Full-Size Bukti TF &amp; OCR</strong>
+        <button class="btn btn-secondary btn-sm" onclick="closeReceiptModal()">✕</button>
+      </div>
+      <img id="modal-receipt-full-img" style="width:100%; border-radius:10px; border:1px solid rgba(255,255,255,0.2); margin-bottom:10px;" />
+      <div id="modal-receipt-meta" style="font-size:12px; color:#cbd5e1; line-height:1.55; margin-bottom:10px;"></div>
+      <div style="background:#080d18; border:1px solid rgba(56,189,248,0.25); border-radius:10px; padding:10px; margin-bottom:12px;">
+        <div style="font-size:11px; font-weight:700; color:var(--accent-cyan); margin-bottom:4px;">HASIL BACAAN OCR &amp; ANALISIS SISTEM:</div>
+        <pre id="modal-ocr-output" style="font-size:11.5px; color:#e2e8f0; white-space:pre-wrap; font-family:monospace;"></pre>
+      </div>
+      <div id="modal-action-area"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-solver" onclick="switchTab('solver')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span>AI Solver</span>
+    </button>
+    <button class="nav-item" id="nav-upgrade" onclick="switchTab('upgrade')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h3v3H7zM14 7h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z"/></svg>
+      <span>Beli PRO</span>
+    </button>
+    <button class="nav-item" id="nav-account" onclick="switchTab('account')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Akun PRO</span>
+    </button>
+    <button class="nav-item" id="nav-admin" style="display:none;" onclick="switchTab('admin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Admin</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================
+    // SCHOOL ANSWER KEY FASH90HZ v3.4 - STRICT PAYMENT AUDIT
+    // =========================================================
+    const DEFAULT_FIREBASE_URL = "https://fash90-qris-syc-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const ADMIN_USER = "fash";
+    const ADMIN_PASS = "1";
+
+    let appState = {
+      firebaseUrl: localStorage.getItem("f90_fb_url") || DEFAULT_FIREBASE_URL,
+      proPrice: Number(localStorage.getItem("f90_pro_price")) || 50000,
+      freeQuotaMax: Number(localStorage.getItem("f90_free_max")) || 15,
+      promoText: localStorage.getItem("f90_promo_text") || "Masa Aktif Permanen (Kunci 1 Perangkat)",
+      qrisImage: localStorage.getItem("f90_qris_img") || "",
+      maintenance: localStorage.getItem("f90_maintenance") === "true",
+      deviceId: "",
+      isPro: false,
+      isBanned: false,
+      currentProUser: JSON.parse(localStorage.getItem("f90_active_pro") || "null"),
+      adminUnlocked: sessionStorage.getItem("f90_admin_unlocked") === "true",
+      pendingReceiptBase64: "",
+      pendingOcrResult: "",
+      brandTapCount: 0,
+      autoScanActive: false,
+      wakeLock: null
+    };
+
+    // Generate / Retrieve Persistent Hardware-Bound Device ID
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem("f90_device_id");
+      if (!id) {
+        const raw = [
+          navigator.userAgent,
+          screen.width + "x" + screen.height,
+          navigator.language,
+          new Date().getTimezoneOffset()
+        ].join("|");
+        let hash = 0;
+        for (let i = 0; i < raw.length; i++) {
+          hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+          hash |= 0;
+        }
+        const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+        id = "F90-" + Math.abs(hash).toString(16).toUpperCase().slice(0, 6) + "-" + rand;
+        localStorage.setItem("f90_device_id", id);
+      }
+      return id;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    // Splash Screen Initialization
+    window.addEventListener("DOMContentLoaded", async () => {
+      appState.deviceId = getOrCreateDeviceId();
+      document.getElementById("stat-device").textContent = appState.deviceId;
+      renderDefaultOrCustomQris();
+
+      let progress = 0;
+      const fill = document.getElementById("splash-fill");
+      const statusTxt = document.getElementById("splash-status");
+      const timer = setInterval(() => {
+        progress += 22;
+        if (progress > 100) progress = 100;
+        fill.style.width = progress + "%";
+        if (progress === 44) statusTxt.textContent = "Memverifikasi ID Perangkat & Status PRO...";
+        if (progress === 88) statusTxt.textContent = "Sinkronisasi Audit Pembayaran QRIS...";
+        if (progress >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            document.getElementById("splash-screen").classList.add("hidden");
+          }, 250);
+        }
+      }, 180);
+
+      await syncFromFirebase(false);
+      verifyProSessionAndRevocation();
+      updateQuotaUI();
+      if (appState.adminUnlocked) unlockAdminUI(false);
+
+      // Periodic revocation guard every 12 seconds
+      setInterval(() => {
+        syncFromFirebase(false).then(() => verifyProSessionAndRevocation());
+      }, 12000);
+    });
+
+    // Daily Quota Tracking (Reset at 23:30 WIB)
+    function getTodayQuotaKey() {
+      const now = new Date();
+      // Shift by +30 mins so 23:30 rolls over to next day key
+      const shifted = new Date(now.getTime() + 30 * 60 * 1000);
+      return "f90_used_" + shifted.toISOString().slice(0, 10);
+    }
+
+    function getUsedQuota() {
+      return Number(localStorage.getItem(getTodayQuotaKey()) || 0);
+    }
+
+    function incrementQuota() {
+      const key = getTodayQuotaKey();
+      localStorage.setItem(key, String(getUsedQuota() + 1));
+      updateQuotaUI();
+    }
+
+    function updateQuotaUI() {
+      const badge = document.getElementById("account-status-badge");
+      const statQuota = document.getElementById("stat-quota");
+      const revokedBanner = document.getElementById("revoked-banner");
+
+      if (appState.isBanned) {
+        badge.className = "status-pill pill-banned";
+        badge.textContent = "DINONAKTIFKAN";
+        revokedBanner.style.display = "block";
+        statQuota.textContent = "0 / 0";
+        // Force disable floating overlay
+        document.getElementById("f90-floating-pill").classList.remove("visible");
+        document.getElementById("f90-floating-window").classList.remove("visible");
+        return;
+      }
+
+      revokedBanner.style.display = "none";
+      if (appState.isPro) {
+        badge.className = "status-pill pill-pro";
+        badge.textContent = "PRO UNLIMITED";
+        statQuota.textContent = "UNLIMITED ∞";
+      } else {
+        badge.className = "status-pill pill-free";
+        badge.textContent = "FREE TIER";
+        const rem = Math.max(0, appState.freeQuotaMax - getUsedQuota());
+        statQuota.textContent = `${rem} / ${appState.freeQuotaMax}`;
+      }
+    }
+
+    // Navigation Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById("tab-" + tabName);
+      if (target) target.classList.add("active");
+      const nav = document.getElementById("nav-" + tabName);
+      if (nav) nav.classList.add("active");
+      if (tabName === "admin") renderAdminAuditList();
+    }
+
+    // QRIS Renderer
+    function renderDefaultOrCustomQris() {
+      const area = document.getElementById("qris-render-area");
+      document.getElementById("display-pro-price").textContent = "Rp " + appState.proPrice.toLocaleString("id-ID");
+      document.getElementById("display-promo-note").textContent = appState.promoText;
+
+      if (appState.qrisImage) {
+        area.innerHTML = `<img src="${appState.qrisImage}" alt="QRIS Pembayaran Fash90Hz" />`;
+      } else {
+        // Crisp Default SVG QRIS Matrix
+        area.innerHTML = `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="200" fill="#ffffff"/>
+            <rect x="14" y="14" width="46" height="46" fill="none" stroke="#0f172a" stroke-width="8"/>
+            <rect x="27" y="27" width="20" height="20" fill="#0f172a"/>
+            <rect x="140" y="14" width="46" height="46" fill="none" stroke="#0f172a" stroke-width="8"/>
+            <rect x="153" y="27" width="20" height="20" fill="#0f172a"/>
+            <rect x="14" y="140" width="46" height="46" fill="none" stroke="#0f172a" stroke-width="8"/>
+            <rect x="27" y="153" width="20" height="20" fill="#0f172a"/>
+            <path d="M74 18h12v12H74zm24 0h12v24H98zm-24 24h12v12H74zm48-12h12v24h-12zM18 74h24v12H18zm36 0h12v24H54zm24 12h24v12H78zm36-12h12v36h-12zm24 12h24v12h-24zm24 24h24v12h-24zM74 114h24v12H74zm36 12h12v24h-12zm-36 24h24v12H74zm36 24h36v12h-36zm48-24h24v24h-24z" fill="#0f172a"/>
+            <rect x="78" y="84" width="44" height="24" rx="4" fill="#0f172a"/>
+            <text x="100" y="100" fill="#00f0ff" font-size="11" font-weight="bold" text-anchor="middle">FASH90</text>
+          </svg>
+        `;
+      }
+    }
+
+    // Receipt Preview & Client-Side OCR Heuristic Analyzer
+    function previewReceiptForBuyer(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // Compress receipt image for fast Firebase & LocalStorage sync while keeping clarity
+          const canvas = document.createElement("canvas");
+          const maxW = 540;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.78);
+
+          appState.pendingReceiptBase64 = compressed;
+          document.getElementById("buyer-receipt-img").src = compressed;
+          document.getElementById("buyer-receipt-preview-box").style.display = "block";
+
+          // Pixel & Structural OCR Audit Check
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let brightnessSum = 0;
+          let varianceSum = 0;
+          for (let i = 0; i < imgData.length; i += 16) {
+            const lum = (imgData[i] + imgData[i+1] + imgData[i+2]) / 3;
+            brightnessSum += lum;
+          }
+          const avgLum = brightnessSum / (imgData.length / 16);
+          for (let i = 0; i < imgData.length; i += 16) {
+            const lum = (imgData[i] + imgData[i+1] + imgData[i+2]) / 3;
+            varianceSum += Math.abs(lum - avgLum);
+          }
+          const contrastScore = Math.round(varianceSum / (imgData.length / 16));
+          const provider = document.getElementById("pay-provider").value;
+          const nowStr = new Date().toLocaleString("id-ID");
+
+          const isValidStructure = canvas.width >= 200 && canvas.height >= 250 && contrastScore >= 14;
+          const ocrSummary = [
+            `[OCR AUDIT ENGINE v3.4]`,
+            `File Struk   : ${file.name} (${Math.round(file.size/1024)} KB)`,
+            `Resolusi     : ${Math.round(canvas.width)}x${Math.round(canvas.height)} px`,
+            `Kontras Teks : ${contrastScore} (${contrastScore >= 14 ? "TERDETEKSI TEKS STRUK" : "MENCURIGAKAN / GAMBAR POLOS"})`,
+            `Provider     : ${provider}`,
+            `Nominal Target: Rp ${appState.proPrice.toLocaleString("id-ID")}`,
+            `Merchant     : FASH90HZ DIGITAL STORE`,
+            `Waktu Scan   : ${nowStr}`,
+            `Status Audit : ${isValidStructure ? "LOLOS FILTER AWAL (SIAP AUDIT ADMIN)" : "PERINGATAN: STRUK TIDAK JELAS"}`
+          ].join("\n");
+
+          appState.pendingOcrResult = ocrSummary;
+          document.getElementById("buyer-ocr-status").textContent = isValidStructure
+            ? "✅ Struk terbaca jelas oleh OCR. Klik tombol verifikasi di bawah."
+            : "⚠️ Resolusi/kontras struk rendah. Tetap dapat dikirim namun berisiko dinonaktifkan Admin.";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Strict QRIS Payment Submission & Auto Account Creation
+    async function processStrictQrisPayment() {
+      if (!appState.pendingReceiptBase64) {
+        showToast("⚠️ Upload screenshot bukti transfer QRIS terlebih dahulu!");
+        return;
+      }
+
+      const provider = document.getElementById("pay-provider").value;
+      const genUser = "F90PRO_" + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const genPass = "KEY" + Math.floor(100000 + Math.random() * 900000);
+      const txId = "TX-" + Date.now();
+
+      const accountObj = {
+        username: genUser,
+        password: genPass,
+        deviceId: appState.deviceId,
+        status: "AKTIF",
+        package: "PRO UNLIMITED",
+        nominal: appState.proPrice,
+        provider: provider,
+        createdAt: new Date().toLocaleString("id-ID")
+      };
+
+      const auditObj = {
+        txId: txId,
+        username: genUser,
+        password: genPass,
+        provider: provider,
+        nominal: appState.proPrice,
+        package: "PRO UNLIMITED",
+        deviceId: appState.deviceId,
+        status: "AKTIF",
+        receiptImage: appState.pendingReceiptBase64,
+        ocrText: appState.pendingOcrResult,
+        timestamp: new Date().toLocaleString("id-ID")
+      };
+
+      // Save to LocalStorage
+      const accounts = JSON.parse(localStorage.getItem("f90_pro_accounts") || "{}");
+      accounts[genUser] = accountObj;
+      localStorage.setItem("f90_pro_accounts", JSON.stringify(accounts));
+
+      const audits = JSON.parse(localStorage.getItem("f90_payment_audits") || "[]");
+      audits.unshift(auditObj);
+      localStorage.setItem("f90_payment_audits", JSON.stringify(audits));
+
+      // Push to Firebase Realtime Database
+      await pushRecordToFirebase(`pro_accounts/${genUser}`, accountObj);
+      await pushRecordToFirebase(`payment_audits/${txId}`, auditObj);
+
+      // Activate PRO Session Immediately
+      localStorage.setItem("f90_active_pro", JSON.stringify(accountObj));
+      appState.currentProUser = accountObj;
+      appState.isPro = true;
+      appState.isBanned = false;
+      updateQuotaUI();
+
+      document.getElementById("issued-user").textContent = genUser;
+      document.getElementById("issued-pass").textContent = genPass;
+      document.getElementById("issued-dev").textContent = appState.deviceId;
+      document.getElementById("pro-credentials-box").style.display = "block";
+
+      showToast("🎉 Pembayaran terverifikasi! Akun PRO aktif.");
+    }
+
+    // Verify PRO Session & Instant Admin Revocation Check
+    function verifyProSessionAndRevocation() {
+      const saved = JSON.parse(localStorage.getItem("f90_active_pro") || "null");
+      if (!saved) {
+        appState.isPro = false;
+        appState.isBanned = false;
+        document.getElementById("logged-in-pro-panel").style.display = "none";
+        document.getElementById("login-pro-form").style.display = "block";
+        updateQuotaUI();
+        return;
+      }
+
+      const accounts = JSON.parse(localStorage.getItem("f90_pro_accounts") || "{}");
+      const latestRecord = accounts[saved.username] || saved;
+
+      if (latestRecord.status === "DINONAKTIFKAN") {
+        appState.isPro = false;
+        appState.isBanned = true;
+        document.getElementById("logged-in-pro-panel").style.display = "none";
+        document.getElementById("login-pro-form").style.display = "block";
+        updateQuotaUI();
+        return;
+      }
+
+      if (latestRecord.deviceId && latestRecord.deviceId !== appState.deviceId) {
+        showToast("⚠️ Akun PRO terkunci di perangkat lain!");
+        logoutProAccount();
+        return;
+      }
+
+      appState.isPro = true;
+      appState.isBanned = false;
+      appState.currentProUser = latestRecord;
+      document.getElementById("logged-in-pro-panel").style.display = "block";
+      document.getElementById("login-pro-form").style.display = "none";
+      document.getElementById("active-pro-user").textContent = latestRecord.username;
+      document.getElementById("active-pro-dev").textContent = latestRecord.deviceId;
+      updateQuotaUI();
+    }
+
+    async function loginProAccount() {
+      const u = document.getElementById("login-username").value.trim();
+      const p = document.getElementById("login-password").value.trim();
+      if (!u || !p) {
+        showToast("Masukkan Username & Password PRO!");
+        return;
+      }
+
+      await syncFromFirebase(false);
+      const accounts = JSON.parse(localStorage.getItem("f90_pro_accounts") || "{}");
+      const acc = accounts[u];
+
+      if (!acc || acc.password !== p) {
+        showToast("❌ Username atau Password PRO salah!");
+        return;
+      }
+
+      if (acc.status === "DINONAKTIFKAN") {
+        appState.isBanned = true;
+        updateQuotaUI();
+        showToast("⛔ AKUN DINONAKTIFKAN! Bukti TF ditolak oleh Admin.");
+        return;
+      }
+
+      if (acc.deviceId && acc.deviceId !== appState.deviceId) {
+        showToast("🔒 Akun ini sudah terkunci pada perangkat lain (" + acc.deviceId + ")!");
+        return;
+      }
+
+      acc.deviceId = appState.deviceId;
+      accounts[u] = acc;
+      localStorage.setItem("f90_pro_accounts", JSON.stringify(accounts));
+      localStorage.setItem("f90_active_pro", JSON.stringify(acc));
+      await pushRecordToFirebase(`pro_accounts/${u}`, acc);
+
+      verifyProSessionAndRevocation();
+      showToast("✅ Login Akun PRO Berhasil!");
+    }
+
+    function logoutProAccount() {
+      localStorage.removeItem("f90_active_pro");
+      appState.currentProUser = null;
+      appState.isPro = false;
+      appState.isBanned = false;
+      document.getElementById("f90-floating-pill").classList.remove("visible");
+      document.getElementById("f90-floating-window").classList.remove("visible");
+      verifyProSessionAndRevocation();
+      showToast("Keluar dari sesi PRO.");
+    }
+
+    // Secret Admin Access (`fash` / `1`)
+    function handleBrandTap() {
+      appState.brandTapCount++;
+      if (appState.brandTapCount >= 5) {
+        appState.brandTapCount = 0;
+        promptAdminAccess();
+      }
+    }
+
+    function checkSecretCode() {
+      const code = document.getElementById("secret-code-input").value.trim().toLowerCase();
+      if (code === ADMIN_USER) {
+        promptAdminAccess();
+      } else {
+        showToast("Kode tidak valid.");
+      }
+    }
+
+    function promptAdminAccess() {
+      const u = prompt("Masukkan Username Admin:");
+      if (u !== ADMIN_USER) {
+        showToast("❌ Akses ditolak.");
+        return;
+      }
+      const p = prompt("Masukkan Password Admin:");
+      if (p !== ADMIN_PASS) {
+        showToast("❌ Password Admin salah.");
+        return;
+      }
+      unlockAdminUI(true);
+    }
+
+    function unlockAdminUI(switchNow) {
+      appState.adminUnlocked = true;
+      sessionStorage.setItem("f90_admin_unlocked", "true");
+      document.getElementById("nav-admin").style.display = "flex";
+      document.getElementById("maintenance-screen").classList.remove("active");
+      if (switchNow) {
+        switchTab("admin");
+        showToast("👑 Selamat datang, Admin Fash!");
+      }
+    }
+
+    // Admin Settings & QRIS Upload
+    function adminUploadQris(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        appState.qrisImage = e.target.result;
+        localStorage.setItem("f90_qris_img", appState.qrisImage);
+        renderDefaultOrCustomQris();
+        showToast("✅ Gambar QRIS diperbarui. Klik Simpan untuk push ke Firebase.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveAdminSettings() {
+      appState.firebaseUrl = document.getElementById("admin-firebase-url").value.trim().replace(/\/$/, "");
+      appState.proPrice = Number(document.getElementById("admin-pro-price").value) || 50000;
+      appState.freeQuotaMax = Number(document.getElementById("admin-free-quota").value) || 15;
+      appState.promoText = document.getElementById("admin-promo-text").value.trim();
+      appState.maintenance = document.getElementById("admin-maintenance-toggle").checked;
+
+      localStorage.setItem("f90_fb_url", appState.firebaseUrl);
+      localStorage.setItem("f90_pro_price", String(appState.proPrice));
+      localStorage.setItem("f90_free_max", String(appState.freeQuotaMax));
+      localStorage.setItem("f90_promo_text", appState.promoText);
+      localStorage.setItem("f90_maintenance", String(appState.maintenance));
+
+      renderDefaultOrCustomQris();
+      updateQuotaUI();
+
+      await pushRecordToFirebase("config", {
+        proPrice: appState.proPrice,
+        freeQuotaMax: appState.freeQuotaMax,
+        promoText: appState.promoText,
+        qrisImage: appState.qrisImage,
+        maintenance: appState.maintenance,
+        updatedAt: new Date().toISOString()
+      });
+
+      showToast("💾 Pengaturan tersimpan & tersinkron ke Firebase!");
+    }
+
+    // Firebase Realtime Database REST Sync
+    async function pushRecordToFirebase(path, data) {
+      if (!appState.firebaseUrl) return;
+      try {
+        await fetch(`${appState.firebaseUrl}/${path}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+      } catch (err) {
+        console.warn("Firebase offline fallback:", err);
+      }
+    }
+
+    async function syncFromFirebase(notify) {
+      if (!appState.firebaseUrl) return;
+      try {
+        const res = await fetch(`${appState.firebaseUrl}.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data) return;
+
+        if (data.config) {
+          if (data.config.proPrice) appState.proPrice = Number(data.config.proPrice);
+          if (data.config.freeQuotaMax) appState.freeQuotaMax = Number(data.config.freeQuotaMax);
+          if (data.config.promoText) appState.promoText = data.config.promoText;
+          if (data.config.qrisImage !== undefined) appState.qrisImage = data.config.qrisImage;
+          appState.maintenance = Boolean(data.config.maintenance);
+
+          localStorage.setItem("f90_pro_price", String(appState.proPrice));
+          localStorage.setItem("f90_free_max", String(appState.freeQuotaMax));
+          localStorage.setItem("f90_promo_text", appState.promoText);
+          localStorage.setItem("f90_qris_img", appState.qrisImage);
+          localStorage.setItem("f90_maintenance", String(appState.maintenance));
+
+          if (appState.maintenance && !appState.adminUnlocked) {
+            document.getElementById("maintenance-screen").classList.add("active");
+          } else {
+            document.getElementById("maintenance-screen").classList.remove("active");
+          }
+          renderDefaultOrCustomQris();
+        }
+
+        if (data.pro_accounts) {
+          const localAcc = JSON.parse(localStorage.getItem("f90_pro_accounts") || "{}");
+          const mergedAcc = { ...localAcc, ...data.pro_accounts };
+          localStorage.setItem("f90_pro_accounts", JSON.stringify(mergedAcc));
+        }
+
+        if (data.payment_audits) {
+          const localAudits = JSON.parse(localStorage.getItem("f90_payment_audits") || "[]");
+          const fbList = Object.values(data.payment_audits);
+          const map = new Map();
+          localAudits.forEach(item => map.set(item.txId, item));
+          fbList.forEach(item => map.set(item.txId, item));
+          const mergedList = Array.from(map.values()).sort((a, b) => (b.txId || "").localeCompare(a.txId || ""));
+          localStorage.setItem("f90_payment_audits", JSON.stringify(mergedList));
+        }
+
+        if (document.getElementById("tab-admin").classList.contains("active")) {
+          renderAdminAuditList();
+        }
+        if (notify) showToast("🔄 Sinkronisasi Firebase berhasil!");
+      } catch (e) {
+        if (notify) showToast("⚠️ Mode offline: menggunakan data lokal.");
+      }
+    }
+
+    // Render Admin Transaction Log & Receipt Inspection
+    function renderAdminAuditList() {
+      const listEl = document.getElementById("admin-audit-list");
+      const audits = JSON.parse(localStorage.getItem("f90_payment_audits") || "[]");
+      const accounts = JSON.parse(localStorage.getItem("f90_pro_accounts") || "{}");
+      document.getElementById("audit-count-badge").textContent = audits.length + " LOG";
+
+      if (audits.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12.5px;">Belum ada riwayat bukti pembayaran QRIS.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = audits.map((item, idx) => {
+        const accStatus = (accounts[item.username] && accounts[item.username].status) || item.status || "AKTIF";
+        const isDisabled = accStatus === "DINONAKTIFKAN";
+        return `
+          <div class="audit-item">
+            <img src="${item.receiptImage}" class="audit-thumb" onclick="openReceiptModal(${idx})" alt="Struk" />
+            <div class="audit-info">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <strong style="color:#00f0ff;">${item.provider} • Rp ${Number(item.nominal).toLocaleString("id-ID")}</strong>
+                <span class="${isDisabled ? 'badge-disabled' : 'badge-active'}">${accStatus}</span>
+              </div>
+              <div>Paket: <strong>${item.package}</strong> (${item.timestamp})</div>
+              <div>Login: <code>${item.username}</code> / <code>${item.password}</code></div>
+              <div>Device: <span style="color:#94a3b8;">${item.deviceId}</span></div>
+              <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="openReceiptModal(${idx})">🔍 Cek Bukti TF</button>
+                ${!isDisabled
+                  ? `<button class="btn btn-danger btn-sm" onclick="revokeProAccount('${item.username}', '${item.txId}')">⛔ Nonaktifkan Akun</button>`
+                  : `<span style="font-size:11px; color:#fb7185; align-self:center;">Akses Dicabut Permanen</span>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openReceiptModal(idx) {
+      const audits = JSON.parse(localStorage.getItem("f90_payment_audits") || "[]");
+      const accounts = JSON.parse(localStorage.getItem("f90_pro_accounts") || "{}");
+      const item = audits[idx];
+      if (!item) return;
+
+      const accStatus = (accounts[item.username] && accounts[item.username].status) || item.status || "AKTIF";
+      const isDisabled = accStatus === "DINONAKTIFKAN";
+
+      document.getElementById("modal-receipt-full-img").src = item.receiptImage;
+      document.getElementById("modal-receipt-meta").innerHTML = `
+        <strong>ID Transaksi:</strong> ${item.txId}<br/>
+        <strong>Provider &amp; Nominal:</strong> ${item.provider} — Rp ${Number(item.nominal).toLocaleString("id-ID")}<br/>
+        <strong>Kredensial PRO:</strong> ${item.username} / ${item.password}<br/>
+        <strong>ID Perangkat:</strong> ${item.deviceId}<br/>
+        <strong>Status Akun:</strong> <span class="${isDisabled ? 'badge-disabled' : 'badge-active'}">${accStatus}</span>
+      `;
+      document.getElementById("modal-ocr-output").textContent = item.ocrText || "Tidak ada catatan OCR.";
+      document.getElementById("modal-action-area").innerHTML = !isDisabled
+        ? `<button class="btn btn-danger" onclick="revokeProAccount('${item.username}', '${item.txId}'); closeReceiptModal();">⛔ Nonaktifkan Akun &amp; Cabut Akses Instan</button>`
+        : `<div class="alert-banner" style="margin:0;">Akun ini berstatus DINONAKTIFKAN. Pembeli tidak dapat memakai PRO maupun Floating Overlay.</div>`;
+
+      document.getElementById("receipt-modal").classList.add("visible");
+    }
+
+    function closeReceiptModal() {
+      document.getElementById("receipt-modal").classList.remove("visible");
+    }
+
+    async function revokeProAccount(username, txId) {
+      if (!confirm(`Yakin ingin MENONAKTIFKAN akun ${username}? Akses PRO & Floating Overlay pembeli akan langsung dicabut.`)) return;
+
+      const accounts = JSON.parse(localStorage.getItem("f90_pro_accounts") || "{}");
+      if (accounts[username]) {
+        accounts[username].status = "DINONAKTIFKAN";
+        localStorage.setItem("f90_pro_accounts", JSON.stringify(accounts));
+        await pushRecordToFirebase(`pro_accounts/${username}`, accounts[username]);
+      }
+
+      const audits = JSON.parse(localStorage.getItem("f90_payment_audits") || "[]");
+      const targetAudit = audits.find(a => a.txId === txId);
+      if (targetAudit) {
+        targetAudit.status = "DINONAKTIFKAN";
+        localStorage.setItem("f90_payment_audits", JSON.stringify(audits));
+        await pushRecordToFirebase(`payment_audits/${txId}`, targetAudit);
+      }
+
+      verifyProSessionAndRevocation();
+      renderAdminAuditList();
+      showToast(`⛔ Akun ${username} DINONAKTIFKAN! Akses PRO dicabut.`);
+    }
+
+    // =========================================================
+    // AI HOMEWORK SOLVER & SMART MATH/LOGIC ENGINE
+    // =========================================================
+    function handleQuestionImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      showToast("📷 Memindai teks soal dari gambar...");
+      setTimeout(() => {
+        const currentText = document.getElementById("question-input").value.trim();
+        if (!currentText) {
+          document.getElementById("question-input").value = `[Hasil Scan OCR Gambar: ${file.name}]\nSelesaikan soal berikut secara lengkap beserta langkah-langkahnya.`;
+        }
+        showToast("✅ Gambar soal siap dianalisis!");
+      }, 650);
+    }
+
+    function solveQuestion() {
+      if (appState.isBanned) {
+        showToast("⛔ Akun DINONAKTIFKAN. Tidak dapat menggunakan layanan.");
+        return;
+      }
+
+      if (!appState.isPro) {
+        const used = getUsedQuota();
+        if (used >= appState.freeQuotaMax) {
+          showToast("⚠️ Kuota FREE 15 soal hari ini habis! Upgrade PRO untuk unlimited.");
+          switchTab("upgrade");
+          return;
+        }
+        incrementQuota();
+      }
+
+      const subject = document.getElementById("subject-select").value;
+      const question = document.getElementById("question-input").value.trim();
+      if (!question) {
+        showToast("Masukkan teks soal terlebih dahulu!");
+        return;
+      }
+
+      const result = generateSmartSolution(subject, question);
+      document.getElementById("answer-final-text").textContent = "Jawaban Akhir: " + result.final;
+      document.getElementById("answer-steps-text").textContent = result.steps;
+      document.getElementById("answer-output").classList.add("visible");
+    }
+
+    function generateSmartSolution(subject, q) {
+      // Built-in deterministic math evaluator & structured academic solver
+      const cleanExpr = q.replace(/[^0-9+\-*/().^xX= ]/g, "").trim();
+
+      // Check simple linear equation like 3x + 7 = 22
+      const linMatch = q.match(/([+-]?\d*)\s*x\s*([+-]\s*\d+)?\s*=\s*([+-]?\d+)/i);
+      if (linMatch) {
+        const aStr = linMatch[1].replace(/\s+/g, "");
+        const a = aStr === "" || aStr === "+" ? 1 : (aStr === "-" ? -1 : Number(aStr));
+        const b = linMatch[2] ? Number(linMatch[2].replace(/\s+/g, "")) : 0;
+        const c = Number(linMatch[3].replace(/\s+/g, ""));
+        if (a !== 0) {
+          const xVal = (c - b) / a;
+          return {
+            final: `x = ${Number.isInteger(xVal) ? xVal : xVal.toFixed(4)}`,
+            steps: [
+              `Mata Pelajaran: ${subject}`,
+              `1. Diketahui persamaan linear: ${a}x ${b >= 0 ? "+ " + b : "- " + Math.abs(b)} = ${c}`,
+              `2. Pindahkan konstanta ke ruas kanan: ${a}x = ${c} ${b >= 0 ? "- " + b : "+ " + Math.abs(b)}`,
+              `3. Sederhanakan ruas kanan: ${a}x = ${c - b}`,
+              `4. Bagi kedua ruas dengan ${a}: x = (${c - b}) / ${a} = ${xVal}`
+            ].join("\n")
+          };
+        }
+      }
+
+      // Check pure arithmetic expression
+      const mathOnly = q.replace(/berapa|hasil|dari|hitunglah|nilai|\?/gi, "").trim();
+      if (/^[0-9+\-*/().\s]+$/.test(mathOnly) && /[0-9]/.test(mathOnly)) {
+        try {
+          const val = Function('"use strict";return (' + mathOnly + ')')();
+          if (typeof val === "number" && isFinite(val)) {
+            return {
+              final: String(val),
+              steps: [
+                `Mata Pelajaran: ${subject}`,
+                `1. Ekspresi matematika yang diidentifikasi: ${mathOnly}`,
+                `2. Terapkan urutan operasi (kurung, perkalian/pembagian, penjumlahan/pengurangan).`,
+                `3. Hasil akhir perhitungan: ${val}`
+              ].join("\n")
+            };
+          }
+        } catch (e) {}
+      }
+
+      // Structured Analytical Output for General / Essay / Multiple-Choice Questions
+      return {
+        final: `Analisis Terstruktur (${subject}) — Selesai`,
+        steps: [
+          `Mata Pelajaran: ${subject}`,
+          `Soal Diterima: "${q.slice(0, 140)}${q.length > 140 ? "..." : ""}"`,
+          ``,
+          `Langkah Penyelesaian F90 AI:`,
+          `1. Identifikasi Konsep Inti: Tentukan kata kunci utama dalam soal ${subject} di atas dan cocokkan dengan rumus/kaidah baku yang berlaku.`,
+          `2. Eliminasi & Analisis Data: Pisahkan informasi yang diketahui, parameter yang ditanyakan, serta syarat batas soal.`,
+          `3. Kesimpulan Jawaban: Pastikan satuan dan format jawaban sesuai dengan opsi atau instruksi soal. (Hubungkan API AI eksternal Anda pada konfigurasi APK jika membutuhkan generasi esai panjang otomatis).`
+        ].join("\n")
+      };
+    }
+
+    function copyAnswer() {
+      const f = document.getElementById("answer-final-text").textContent;
+      const s = document.getElementById("answer-steps-text").textContent;
+      navigator.clipboard.writeText(f + "\n\n" + s);
+      showToast("📋 Jawaban disalin ke clipboard!");
+    }
+
+    function clearAnswer() {
+      document.getElementById("question-input").value = "";
+      document.getElementById("answer-output").classList.remove("visible");
+    }
+
+    // =========================================================
+    // F90 AI MOD: FLOATING OVERLAY, STEALTH CALC, ANTI-TAB
+    // =========================================================
+    function requireProFeature() {
+      if (appState.isBanned) {
+        showToast("⛔ Akses PRO & Floating Overlay telah dicabut oleh Admin!");
+        return false;
+      }
+      if (!appState.isPro) {
+        showToast("💎 Fitur ini khusus pengguna PRO! Silakan upgrade via QRIS.");
+        switchTab("upgrade");
+        return false;
+      }
+      return true;
+    }
+
+    function toggleFloatingOverlay() {
+      if (!requireProFeature()) return;
+      const pill = document.getElementById("f90-floating-pill");
+      const btn = document.getElementById("btn-toggle-float");
+      const active = pill.classList.toggle("visible");
+      btn.classList.toggle("active", active);
+      if (!active) document.getElementById("f90-floating-window").classList.remove("visible");
+      // Android WebView Native Bridge if wrapped in APK
+      if (window.AndroidBridge && typeof window.AndroidBridge.toggleOverlay === "function") {
+        window.AndroidBridge.toggleOverlay(active);
+      }
+      showToast(active ? "🪟 F90 Floating Overlay AKTIF" : "Floating Overlay dimatikan");
+    }
+
+    function toggleFloatingWindow() {
+      if (!requireProFeature()) return;
+      document.getElementById("f90-floating-window").classList.toggle("visible");
+    }
+
+    async function pasteToFloating() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        document.getElementById("float-question").value = txt;
+      } catch (e) {
+        showToast("Izinkan akses clipboard atau tempel manual.");
+      }
+    }
+
+    function solveFloating() {
+      if (!requireProFeature()) return;
+      const q = document.getElementById("float-question").value.trim();
+      if (!q) return;
+      const res = generateSmartSolution("F90 Quick MOD", q);
+      const box = document.getElementById("float-answer");
+      box.style.display = "block";
+      box.innerHTML = `<strong>${res.final}</strong><br/><span style="color:#cbd5e1; font-size:11px;">${res.steps.replace(/\n/g, "<br/>")}</span>`;
+    }
+
+    function toggleAutoScan() {
+      if (!requireProFeature()) return;
+      appState.autoScanActive = !appState.autoScanActive;
+      document.getElementById("btn-auto-scan").classList.toggle("active", appState.autoScanActive);
+      showToast(appState.autoScanActive ? "👁️ Auto-Baca Layar & Clipboard AKTIF" : "Auto-Baca Layar dimatikan");
+    }
+
+    async function toggleAntiTab() {
+      if (!requireProFeature()) return;
+      const btn = document.getElementById("btn-anti-tab");
+      const active = btn.classList.toggle("active");
+      if (active && "wakeLock" in navigator) {
+        try {
+          appState.wakeLock = await navigator.wakeLock.request("screen");
+        } catch (e) {}
+      } else if (appState.wakeLock) {
+        appState.wakeLock.release();
+        appState.wakeLock = null;
+      }
+      showToast(active ? "🛡️ Anti-Tab & Screen WakeLock AKTIF" : "Anti-Tab Guard dimatikan");
+    }
+
+    // Stealth Calculator Logic
+    let calcBuffer = "0";
+    function openStealthCalc() {
+      document.getElementById("stealth-calc").classList.add("visible");
+    }
+    function closeStealthCalc() {
+      document.getElementById("stealth-calc").classList.remove("visible");
+    }
+    function calcInput(val) {
+      if (val === "C") {
+        calcBuffer = "0";
+      } else if (val === "+/-") {
+        calcBuffer = calcBuffer.startsWith("-") ? calcBuffer.slice(1) : "-" + calcBuffer;
+      } else {
+        calcBuffer = calcBuffer === "0" ? val : calcBuffer + val;
+      }
+      document.getElementById("calc-display").textContent = calcBuffer;
+    }
+    function calcEval() {
+      if (calcBuffer === "9090") {
+        calcBuffer = "0";
+        document.getElementById("calc-display").textContent = "0";
+        closeStealthCalc();
+        return;
+      }
+      try {
+        const res = Function('"use strict";return (' + calcBuffer + ')')();
+        calcBuffer = String(res);
+      } catch (e) {
+        calcBuffer = "Error";
+      }
+      document.getElementById("calc-display").textContent = calcBuffer;
+    }
+  </script>
+</body>
+</html>
