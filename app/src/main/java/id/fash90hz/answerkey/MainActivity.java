@@ -3,6 +3,7 @@ package id.fash90hz.answerkey;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,6 +23,7 @@ public class MainActivity extends Activity {
 
     private static final int REQ_OVERLAY_PERMISSION = 9001;
     private static final int REQ_FILE_CHOOSER = 9002;
+    private static final int REQ_NOTIF_PERMISSION = 9003;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -29,6 +31,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIF_PERMISSION);
+            }
+        }
 
         webView = new WebView(this);
         setContentView(webView);
@@ -82,7 +90,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setProActive(boolean active) {
             SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-            prefs.edit().putBoolean(KEY_IS_PRO, active).apply();
+            prefs.edit().putBoolean(KEY_IS_PRO, active).commit();
 
             if (!active && FloatingModService.isRunning) {
                 runOnUiThread(() -> {
@@ -130,14 +138,19 @@ public class MainActivity extends Activity {
             syncOverlayStateToWeb(false);
             return;
         }
-        Intent svc = new Intent(this, FloatingModService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(svc);
-        } else {
-            startService(svc);
+        try {
+            Intent svc = new Intent(this, FloatingModService.class);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(svc);
+            } else {
+                startService(svc);
+            }
+            syncOverlayStateToWeb(true);
+            Toast.makeText(this, "Bot Mengambang PRO Aktif! Tetap muncul walau keluar aplikasi.", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            syncOverlayStateToWeb(false);
+            Toast.makeText(this, "Gagal menjalankan overlay: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
-        syncOverlayStateToWeb(true);
-        Toast.makeText(this, "Bot Mengambang PRO Aktif! Tetap muncul walau keluar browser.", Toast.LENGTH_SHORT).show();
     }
 
     private void syncOverlayStateToWeb(boolean active) {
