@@ -23,6 +23,10 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -44,12 +48,14 @@ import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
@@ -100,7 +106,6 @@ public class FloatingModService extends Service {
         setupClipboardAutoDetector();
     }
 
-    // Mengatasi SSLPeerUnverifiedException pada HP Android dengan sertifikat sistem lama
     private void setupPermissiveSsl() {
         try {
             TrustManager[] trustAllCerts = new TrustManager[]{
@@ -224,7 +229,6 @@ public class FloatingModService extends Service {
         rootContainer.setOrientation(LinearLayout.VERTICAL);
         rootContainer.setFocusableInTouchMode(true);
 
-        // 1. BUBBLE MINI PRO (TETAP MENGAPUNG SAAT KELUAR BROWSER)
         bubbleView = new LinearLayout(this);
         bubbleView.setOrientation(LinearLayout.HORIZONTAL);
         bubbleView.setGravity(Gravity.CENTER);
@@ -238,7 +242,6 @@ public class FloatingModService extends Service {
         bubbleText.setTypeface(null, Typeface.BOLD);
         bubbleView.addView(bubbleText);
 
-        // 2. PANEL EXPANDED PRO (DETEKSI & JAWAB SOAL DI ATAS APLIKASI LAIN)
         panelView = new LinearLayout(this);
         panelView.setOrientation(LinearLayout.VERTICAL);
         panelView.setVisibility(View.GONE);
@@ -246,7 +249,6 @@ public class FloatingModService extends Service {
         LinearLayout.LayoutParams panelLp = new LinearLayout.LayoutParams(dp(315), WindowManager.LayoutParams.WRAP_CONTENT);
         panelView.setLayoutParams(panelLp);
 
-        // Header Panel
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -272,12 +274,10 @@ public class FloatingModService extends Service {
         header.addView(minBtn);
         panelView.addView(header);
 
-        // Body Panel
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(dp(10), dp(10), dp(10), dp(10));
 
-        // Baris Fitur Deteksi Soal Otomatis
         LinearLayout detectRow = new LinearLayout(this);
         detectRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams detectRowLp = new LinearLayout.LayoutParams(
@@ -322,7 +322,6 @@ public class FloatingModService extends Service {
         questionInput.setBackground(roundBg(Color.WHITE, 12, Color.parseColor("#CBD5E1"), 1));
         body.addView(questionInput);
 
-        // Tombol Aksi Cepat
         LinearLayout btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
@@ -355,7 +354,6 @@ public class FloatingModService extends Service {
         btnRow.addView(solveBtn);
         body.addView(btnRow);
 
-        // Kotak Jawaban
         ScrollView scroll = new ScrollView(this);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, dp(165));
@@ -371,7 +369,6 @@ public class FloatingModService extends Service {
         scroll.addView(answerOutput);
         body.addView(scroll);
 
-        // Tombol Nonaktifkan Permanen
         Button disableBtn = new Button(this);
         disableBtn.setText("NONAKTIFKAN BOT MENGAMBANG");
         disableBtn.setTextColor(Color.WHITE);
@@ -588,7 +585,81 @@ public class FloatingModService extends Service {
         return trimmed;
     }
 
-    // JALUR 1: DuckDuckGo AI Chat (Sudah dilengkapi Bypass SSL Sistem Lama)
+    // JALUR 1: Headless WebView Puter.js (Gratis Tanpa API Key, Tanpa Rate Limit IP, 100% Sama Seperti Chrome!)
+    private String queryPuterWebView(final String prompt, List<String> errors) {
+        final AtomicReference<String> resultRef = new AtomicReference<>("");
+        final AtomicReference<String> errRef = new AtomicReference<>("");
+        final CountDownLatch latch = new CountDownLatch(1);
+        final AtomicReference<WebView> webViewHolder = new AtomicReference<>(null);
+
+        mainHandler.post(() -> {
+            try {
+                WebView wv = new WebView(FloatingModService.this);
+                webViewHolder.set(wv);
+                WebSettings ws = wv.getSettings();
+                ws.setJavaScriptEnabled(true);
+                ws.setDomStorageEnabled(true);
+                ws.setUserAgentString(BROWSER_UA);
+
+                wv.addJavascriptInterface(new Object() {
+                    @JavascriptInterface
+                    public void onSuccess(String text) {
+                        if (text != null && !text.trim().isEmpty()) {
+                            resultRef.set(text.trim());
+                        }
+                        latch.countDown();
+                    }
+
+                    @JavascriptInterface
+                    public void onError(String err) {
+                        errRef.set(err != null ? err : "PuterErr");
+                        latch.countDown();
+                    }
+                }, "AndroidBridge");
+
+                String escapedPrompt = JSONObject.quote(prompt);
+                String html = "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+                        + "<script src='https://js.puter.com/v2/'></script></head><body><script>"
+                        + "async function runAi() {"
+                        + "  try {"
+                        + "    var p = " + escapedPrompt + ";"
+                        + "    var resp = await puter.ai.chat(p, { model: 'gpt-4o-mini' });"
+                        + "    var txt = (typeof resp === 'string') ? resp : (resp && resp.message && resp.message.content ? resp.message.content : JSON.stringify(resp));"
+                        + "    if (txt && txt.trim().length > 0) { AndroidBridge.onSuccess(txt); } else { AndroidBridge.onError('Empty'); }"
+                        + "  } catch (e) { AndroidBridge.onError(e && e.message ? e.message : String(e)); }"
+                        + "}"
+                        + "setTimeout(runAi, 250);"
+                        + "</script></body></html>";
+
+                wv.setWebViewClient(new WebViewClient());
+                wv.loadDataWithBaseURL("https://puter.com/", html, "text/html", "UTF-8", null);
+            } catch (Exception e) {
+                errRef.set("WV:" + e.getClass().getSimpleName());
+                latch.countDown();
+            }
+        });
+
+        try {
+            latch.await(22, TimeUnit.SECONDS);
+        } catch (InterruptedException ignored) {}
+
+        mainHandler.post(() -> {
+            WebView wv = webViewHolder.get();
+            if (wv != null) {
+                try {
+                    wv.stopLoading();
+                    wv.destroy();
+                } catch (Exception ignored) {}
+            }
+        });
+
+        String res = resultRef.get();
+        if (!res.isEmpty()) return res;
+        if (!errRef.get().isEmpty()) errors.add("Puter:" + errRef.get());
+        return "";
+    }
+
+    // JALUR 2: DuckDuckGo AI Chat (Membaca semua variasi header x-vqd)
     private String queryDuckDuckGoAi(String prompt, String model, List<String> errors) {
         HttpURLConnection statusConn = null;
         HttpURLConnection chatConn = null;
@@ -597,6 +668,7 @@ public class FloatingModService extends Service {
             statusConn.setRequestMethod("GET");
             statusConn.setRequestProperty("x-vqd-accept", "1");
             statusConn.setRequestProperty("Accept", "*/*");
+            statusConn.setRequestProperty("Origin", "https://duckduckgo.com");
             statusConn.setRequestProperty("Referer", "https://duckduckgo.com/");
             statusConn.setConnectTimeout(12000);
             statusConn.setReadTimeout(12000);
@@ -604,7 +676,11 @@ public class FloatingModService extends Service {
             int statusCode = statusConn.getResponseCode();
             String vqd = statusConn.getHeaderField("x-vqd-4");
             if (vqd == null || vqd.isEmpty()) {
-                errors.add("DDG-S:" + statusCode);
+                vqd = statusConn.getHeaderField("X-Vqd-4");
+            }
+            String vqdHash = statusConn.getHeaderField("x-vqd-hash-1");
+            if (vqd == null || vqd.isEmpty()) {
+                errors.add("DDG-NoVqd:" + statusCode);
                 return "";
             }
 
@@ -613,6 +689,9 @@ public class FloatingModService extends Service {
             chatConn.setRequestProperty("Content-Type", "application/json");
             chatConn.setRequestProperty("Accept", "text/event-stream");
             chatConn.setRequestProperty("x-vqd-4", vqd);
+            if (vqdHash != null && !vqdHash.isEmpty()) {
+                chatConn.setRequestProperty("x-vqd-hash-1", vqdHash);
+            }
             chatConn.setRequestProperty("Origin", "https://duckduckgo.com");
             chatConn.setRequestProperty("Referer", "https://duckduckgo.com/");
             chatConn.setConnectTimeout(15000);
@@ -665,109 +744,101 @@ public class FloatingModService extends Service {
         return "";
     }
 
-    // JALUR 2: DeepInfra Free Inference Endpoint (Qwen 2.5 72B / Llama 3.1)
-    private String queryDeepInfra(String prompt, String model, List<String> errors) {
+    // JALUR 3: Pollinations GET Short Prompt (Batas aman URL agar tidak error 402/414)
+    private String queryPollinationsShortGet(String question, List<String> errors) {
         HttpURLConnection conn = null;
         try {
-            conn = openConfiguredConnection("https://api.deepinfra.com/v1/openai/chat/completions");
-            conn.setRequestMethod("POST");
-            conn.setRequestProperty("Content-Type", "application/json");
-            conn.setRequestProperty("Accept", "application/json");
-            conn.setRequestProperty("Origin", "https://deepinfra.com");
-            conn.setRequestProperty("Referer", "https://deepinfra.com/");
-            conn.setRequestProperty("X-Deepinfra-Source", "web-embed");
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(22000);
-            conn.setDoOutput(true);
-
-            JSONObject userMsg = new JSONObject();
-            userMsg.put("role", "user");
-            userMsg.put("content", prompt);
-
-            JSONArray messages = new JSONArray();
-            messages.put(userMsg);
-
-            JSONObject payload = new JSONObject();
-            payload.put("model", model);
-            payload.put("messages", messages);
-            payload.put("stream", false);
-
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+            String compact = "Jawab singkat bahasa Indonesia: " + question;
+            if (compact.length() > 380) {
+                compact = compact.substring(0, 380);
             }
+            String encoded = URLEncoder.encode(compact, "UTF-8").replace("+", "%20");
+            URL url = new URL("https://text.pollinations.ai/" + encoded);
+            conn = openConfiguredConnection(url.toString());
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Accept", "text/plain, */*");
+            conn.setConnectTimeout(14000);
+            conn.setReadTimeout(20000);
 
             int code = conn.getResponseCode();
             if (code >= 200 && code < 300) {
                 String res = extractAiText(readStream(conn.getInputStream()));
                 if (!res.isEmpty()) return res;
             }
-            errors.add("DI:" + code);
+            errors.add("PolGet:" + code);
         } catch (Exception e) {
-            errors.add("DI:" + e.getClass().getSimpleName());
+            errors.add("PolGet:" + e.getClass().getSimpleName());
         } finally {
             if (conn != null) conn.disconnect();
         }
         return "";
     }
 
-    // JALUR 3: Pollinations POST Tanpa Model Berbayar (Anti-402 Payment Required)
-    private String queryPollinationsFreePost(String prompt, String modelOrEmpty, List<String> errors) {
-        HttpURLConnection conn = null;
+    // JALUR 4: Solver Sains & Matematika Lokal (Ekologi, Fisika, Aljabar)
+    private String solveLocalScienceAndMath(String question) {
         try {
-            conn = openConfiguredConnection("https://text.pollinations.ai/");
-            conn.setRequestMethod("POST");
-            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            conn.setRequestProperty("Accept", "text/plain, application/json, */*");
-            conn.setRequestProperty("Origin", "https://pollinations.ai");
-            conn.setRequestProperty("Referer", "https://pollinations.ai/");
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(22000);
-            conn.setDoOutput(true);
+            String qLow = question.toLowerCase();
 
-            JSONObject userMsg = new JSONObject();
-            userMsg.put("role", "user");
-            userMsg.put("content", prompt);
+            // 1. Rumus Efisiensi Ekologi / Piramida Biomassa (10% tiap tingkat trofik)
+            if (qLow.contains("efisiensi ekologi") || (qLow.contains("biomassa") && qLow.contains("produsen"))) {
+                Matcher pctM = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*%").matcher(qLow);
+                double eff = 0.10;
+                if (pctM.find()) {
+                    eff = Double.parseDouble(pctM.group(1).replace(",", ".")) / 100.0;
+                }
+                // Cari angka biomassa (misal 15.000 g atau 15000 kg)
+                Matcher massM = Pattern.compile("(\\d{1,3}(?:\\.\\d{3})+|\\d+(?:,\\d+)?)\\s*(g|gram|kg|kilogram)", Pattern.CASE_INSENSITIVE).matcher(question);
+                if (massM.find()) {
+                    String rawNum = massM.group(1).replace(".", "").replace(",", ".");
+                    String unit = massM.group(2).toLowerCase();
+                    double prodMass = Double.parseDouble(rawNum);
+                    if (unit.startsWith("kg")) prodMass *= 1000.0; // samakan ke gram
 
-            JSONArray messages = new JSONArray();
-            messages.put(userMsg);
-
-            JSONObject payload = new JSONObject();
-            if (modelOrEmpty != null && !modelOrEmpty.isEmpty()) {
-                payload.put("model", modelOrEmpty);
+                    int steps = 1; // default konsumen I
+                    String targetLabel = "Konsumen Tingkat I";
+                    if (qLow.contains("tingkat tiga") || qLow.contains("tingkat iii") || qLow.contains("konsumen 3")) {
+                        steps = 3;
+                        targetLabel = "Konsumen Tingkat III";
+                    } else if (qLow.contains("tingkat dua") || qLow.contains("tingkat ii") || qLow.contains("konsumen 2")) {
+                        steps = 2;
+                        targetLabel = "Konsumen Tingkat II";
+                    }
+                    double ansGram = prodMass * Math.pow(eff, steps);
+                    String ansStr = (ansGram == Math.floor(ansGram)) ? String.valueOf((long) ansGram) : String.format("%.2f", ansGram);
+                    return "Jawaban Utama: " + ansStr + " g\n\nPembahasan:\n• Produsen = " + (long) prodMass + " g\n• Efisiensi tiap tingkat = " + (int)(eff*100) + "%\n• " + targetLabel + " = " + (long) prodMass + " × (" + eff + ")^" + steps + " = " + ansStr + " gram";
+                }
             }
-            payload.put("messages", messages);
-            payload.put("seed", 90);
 
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+            // 2. Persamaan linear ax + b = c
+            String cleaned = question.replaceAll("(?i)(tentukan|nilai|dari|hitunglah|berapa|hasil|\\?)", "").trim();
+            Pattern lin = Pattern.compile("([+-]?\\d*)\\s*x\\s*([+-]\\s*\\d+)?\\s*=\\s*([+-]?\\d+)", Pattern.CASE_INSENSITIVE);
+            Matcher m = lin.matcher(cleaned);
+            if (m.find()) {
+                String aStr = m.group(1).replaceAll("\\s+", "");
+                double a = (aStr.isEmpty() || aStr.equals("+")) ? 1 : (aStr.equals("-") ? -1 : Double.parseDouble(aStr));
+                double b = (m.group(2) != null) ? Double.parseDouble(m.group(2).replaceAll("\\s+", "")) : 0;
+                double c = Double.parseDouble(m.group(3).replaceAll("\\s+", ""));
+                if (a != 0) {
+                    double x = (c - b) / a;
+                    String xFmt = (x == Math.floor(x)) ? String.valueOf((long) x) : String.format("%.4f", x);
+                    return "Jawaban Utama: x = " + xFmt + "\n\nPembahasan:\n1. " + cleaned + "\n2. x = (" + c + " - (" + b + ")) / " + a + " = " + xFmt;
+                }
             }
-
-            int code = conn.getResponseCode();
-            if (code >= 200 && code < 300) {
-                String res = extractAiText(readStream(conn.getInputStream()));
-                if (!res.isEmpty()) return res;
-            }
-            errors.add("Pol:" + code);
-        } catch (Exception e) {
-            errors.add("Pol:" + e.getClass().getSimpleName());
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
+        } catch (Exception ignored) {}
         return "";
     }
 
-    // JALUR 4: Pencarian Ensiklopedia / Referensi Materi Sekolah (Wikipedia ID)
+    // JALUR 5: Wikipedia Indonesia Summary
     private String queryWikiKnowledgeFallback(String question) {
         HttpURLConnection searchConn = null;
         HttpURLConnection summaryConn = null;
         try {
-            // Ekstrak kata kunci penting dari soal
             String keywords = question
-                    .replaceAll("(?i)(tentukan|jelaskan|mengapa|bagaimana|adalah|yang|dengan|karena|dari|pada|untuk|dalam|oleh|sebuah|suatu|soal|berikut|\\.|,|\\?|\\!|:|;)", " ")
+                    .replaceAll("(?i)(tentukan|jelaskan|mengapa|bagaimana|adalah|yang|dengan|karena|dari|pada|untuk|dalam|oleh|sebuah|suatu|soal|berikut|di|bila|sebesar|maka|besarnya|\\.|,|\\?|\\!|:|;)", " ")
                     .replaceAll("\\s+", " ")
                     .trim();
-            if (keywords.length() > 65) {
-                keywords = keywords.substring(0, 65).trim();
+            if (keywords.length() > 60) {
+                keywords = keywords.substring(0, 60).trim();
             }
             if (keywords.isEmpty()) return "";
 
@@ -806,26 +877,6 @@ public class FloatingModService extends Service {
         return "";
     }
 
-    private String solveLocalMathFallback(String question) {
-        try {
-            String cleaned = question.replaceAll("(?i)(tentukan|nilai|dari|hitunglah|berapa|hasil|\\?)", "").trim();
-            Pattern lin = Pattern.compile("([+-]?\\d*)\\s*x\\s*([+-]\\s*\\d+)?\\s*=\\s*([+-]?\\d+)", Pattern.CASE_INSENSITIVE);
-            Matcher m = lin.matcher(cleaned);
-            if (m.find()) {
-                String aStr = m.group(1).replaceAll("\\s+", "");
-                double a = (aStr.isEmpty() || aStr.equals("+")) ? 1 : (aStr.equals("-") ? -1 : Double.parseDouble(aStr));
-                double b = (m.group(2) != null) ? Double.parseDouble(m.group(2).replaceAll("\\s+", "")) : 0;
-                double c = Double.parseDouble(m.group(3).replaceAll("\\s+", ""));
-                if (a != 0) {
-                    double x = (c - b) / a;
-                    String xFmt = (x == Math.floor(x)) ? String.valueOf((long) x) : String.format("%.4f", x);
-                    return "Jawaban Utama: x = " + xFmt + "\n\nPembahasan (Mode Cepat):\n1. " + cleaned + "\n2. x = (" + c + " - (" + b + ")) / " + a + " = " + xFmt;
-                }
-            }
-        } catch (Exception ignored) {}
-        return "";
-    }
-
     private void solveQuestion(String question) {
         if (!isProAllowed()) {
             stopSelf();
@@ -842,35 +893,25 @@ public class FloatingModService extends Service {
             List<String> errors = new ArrayList<>();
             String fullPrompt = "Jawab soal berikut secara ringkas & tepat dalam Bahasa Indonesia. Awali dengan 'Jawaban Utama: <jawaban>' lalu 'Pembahasan:' singkat:\n\n" + question;
 
-            // Jalur 1: DuckDuckGo AI (GPT-4o-mini) dengan SSL Fix
-            String reply = queryDuckDuckGoAi(fullPrompt, "gpt-4o-mini", errors);
+            // Jalur 1: WebView Engine Puter.js (Gratis Tanpa API Key & Tanpa Limit IP)
+            String reply = queryPuterWebView(fullPrompt, errors);
 
-            // Jalur 2: DeepInfra (Qwen 2.5 72B Instruct)
+            // Jalur 2: DuckDuckGo AI Chat
             if (reply.isEmpty()) {
-                reply = queryDeepInfra(fullPrompt, "Qwen/Qwen2.5-72B-Instruct", errors);
+                reply = queryDuckDuckGoAi(fullPrompt, "gpt-4o-mini", errors);
             }
 
-            // Jalur 3: Pollinations Free Tier Default (tanpa model berbayar)
+            // Jalur 3: Pollinations GET Compact
             if (reply.isEmpty()) {
-                reply = queryPollinationsFreePost(fullPrompt, "", errors);
+                reply = queryPollinationsShortGet(question, errors);
             }
 
-            // Jalur 4: Pollinations Free Model Mistral
+            // Jalur 4: Solver Sains & Matematika Lokal (Offline Instant)
             if (reply.isEmpty()) {
-                reply = queryPollinationsFreePost(fullPrompt, "mistral", errors);
+                reply = solveLocalScienceAndMath(question);
             }
 
-            // Jalur 5: DuckDuckGo AI Cadangan (Llama 3.3 70B)
-            if (reply.isEmpty()) {
-                reply = queryDuckDuckGoAi(fullPrompt, "meta-llama/Llama-3.3-70B-Instruct-Turbo", errors);
-            }
-
-            // Jalur 6: Solver Matematika Lokal
-            if (reply.isEmpty()) {
-                reply = solveLocalMathFallback(question);
-            }
-
-            // Jalur 7: Referensi Materi Sekolah (Wikipedia Indonesia)
+            // Jalur 5: Referensi Wikipedia Indonesia
             if (reply.isEmpty()) {
                 reply = queryWikiKnowledgeFallback(question);
             }
